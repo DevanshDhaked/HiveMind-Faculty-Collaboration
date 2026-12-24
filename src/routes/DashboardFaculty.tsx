@@ -43,7 +43,7 @@ const DashboardFaculty: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Page Header */}
-      <div className="mb-8 flex items-start justify-between">
+      <div className="mb-8 flex flex-col sm:flex-row items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Faculty Dashboard</h1>
           <p className="mt-2 text-gray-600">View upcoming, past, and archived events</p>
@@ -64,11 +64,11 @@ const DashboardFaculty: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-green-50 border border-green-200 rounded-xl p-6">
           <div className="text-3xl font-bold text-green-700">{upcomingEvents.length}</div>
-          <div className="text-green-600 mt-1">Upcoming Events</div>
+          <div className="text-green-700 mt-1">Upcoming Events</div>
         </div>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
           <div className="text-3xl font-bold text-amber-700">{endedEvents.length}</div>
-          <div className="text-amber-600 mt-1">Ended Events</div>
+          <div className="text-amber-700 mt-1">Ended Events</div>
         </div>
         <div className="bg-purple-50 border border-purple-200 rounded-xl p-6">
           <div className="text-3xl font-bold text-purple-700">{archivedEvents.length}</div>

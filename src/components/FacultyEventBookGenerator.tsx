@@ -190,13 +190,13 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
         
         {/* Progress Steps */}
         <div className="bg-gray-50 px-6 py-3 border-b">
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center sm:justify-center gap-4 overflow-x-auto">
             {[
               { id: 'filter', label: '1. Select Dates', icon: '📅' },
               { id: 'preview', label: '2. Preview Events', icon: '👁️' },
               { id: 'book', label: '3. Download Book', icon: '📚' },
             ].map((step, i) => (
-              <div key={step.id} className="flex items-center gap-4">
+              <div key={step.id} className="flex flex-shrink-0 items-center gap-4">
                 {i > 0 && <div className="w-12 h-0.5 bg-gray-300" />}
                 <div
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
@@ -230,7 +230,7 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
                 </p>
               </div>
               
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div>
                   <label htmlFor="start-date" className="block text-sm font-medium text-gray-700 mb-1">
                     Start Date
@@ -387,7 +387,7 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
               </div>
               
               {/* Download buttons */}
-              <div className="grid grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                 <button
                   onClick={handleDownloadPdf}
                   disabled={isDownloading}

@@ -162,7 +162,7 @@ const DashboardOrganiser: React.FC = () => {
                   </td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusColors[event.status]}`}>
-                      {event.status === 'upcoming' ? 'Published' : 'Ended'}
+                      {event.status === 'upcoming' ? 'Published' : event.status === 'archived' ? 'Archived' : 'Ended'}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-600">

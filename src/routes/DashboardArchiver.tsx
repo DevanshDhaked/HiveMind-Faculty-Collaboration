@@ -84,7 +84,7 @@ const DashboardArchiver: React.FC = () => {
   const displayedEvents = activeTab === 'pending' ? pendingEvents : archivedEvents;
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Archiver Dashboard</h1>
@@ -183,7 +183,7 @@ const DashboardArchiver: React.FC = () => {
       </div>
 
       {/* Events Table */}
-      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+      <div className="bg-white shadow overflow-x-auto sm:rounded-lg">
         {displayedEvents.length === 0 ? (
           <div className="text-center py-12">
             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,7 +227,7 @@ const DashboardArchiver: React.FC = () => {
                         <div className="flex-shrink-0 h-12 w-12">
                           <img
                             className="h-12 w-12 rounded-lg object-cover"
-                            src={event.imageUrl}
+                            src={event.imageUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=100'}
                             alt={event.title}
                           />
                         </div>

@@ -10,60 +10,44 @@ import React, { useState, useEffect } from 'react';
 interface UploadWindowControlsProps {
   expiresAt?: string;  // ISO timestamp
   onSetExpiration: (expiresAt: string) => void;
-  onCloseNow?: () => void;  // Set 4: Immediate close functionality
   disabled?: boolean;
 }
 
 const UploadWindowControls: React.FC<UploadWindowControlsProps> = ({
   expiresAt,
   onSetExpiration,
-  onCloseNow,
   disabled = false,
 }) => {
-  const [isExpired, setIsExpired] = useState(false);
-  const [detailedTimeRemaining, setDetailedTimeRemaining] = useState<{ days: number; hours: number; minutes: number } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [newExpirationDate, setNewExpirationDate] = useState('');
   const [newExpirationTime, setNewExpirationTime] = useState('23:59');
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
-  // Check expiration and calculate countdown
+  // Keep the countdown moving
   useEffect(() => {
-    if (!expiresAt) {
-      setIsExpired(false);
-      setDetailedTimeRemaining(null);
-      return;
-    }
-
-    const checkExpiration = () => {
-      const now = new Date();
-      const expDate = new Date(expiresAt);
-      
-      if (now >= expDate) {
-        setIsExpired(true);
-        setDetailedTimeRemaining(null);
-      } else {
-        setIsExpired(false);
-        
-        // Calculate time remaining
-        const diff = expDate.getTime() - now.getTime();
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        
-        setDetailedTimeRemaining({ days, hours, minutes });
-      }
-    };
-
-    checkExpiration();
-    const interval = setInterval(checkExpiration, 60000); // Update every minute
-
+    const interval = setInterval(() => setNow(Date.now()), 60000); // Update every minute
     return () => clearInterval(interval);
-  }, [expiresAt]);
+  }, []);
+
+  const msRemaining = expiresAt ? new Date(expiresAt).getTime() - now : 0;
+  const isExpired = !!expiresAt && msRemaining <= 0;
+  const totalMinutes = Math.floor(msRemaining / 60000);
+  const timeRemaining = {
+    days: Math.floor(totalMinutes / 1440),
+    hours: Math.floor((totalMinutes % 1440) / 60),
+    minutes: totalMinutes % 60,
+  };
+
+  // Move the window's end and refresh the countdown right away
+  const setExpiration = (isoTime: string) => {
+    onSetExpiration(isoTime);
+    setNow(Date.now());
+  };
 
   const handleSetExpiration = () => {
     if (newExpirationDate) {
       const dateTime = `${newExpirationDate}T${newExpirationTime}:00`;
-      onSetExpiration(dateTime);
+      setExpiration(dateTime);
     }
   };
 
@@ -72,17 +56,13 @@ const UploadWindowControls: React.FC<UploadWindowControlsProps> = ({
     const sevenDaysFromNow = new Date();
     sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
     sevenDaysFromNow.setHours(23, 59, 59, 0);
-    onSetExpiration(sevenDaysFromNow.toISOString());
+    setExpiration(sevenDaysFromNow.toISOString());
   };
 
   // Set 4: Close window immediately
   const handleCloseNow = () => {
-    if (onCloseNow) {
-      onCloseNow();
-    } else {
-      // Set expiration to now (immediately expires)
-      onSetExpiration(new Date().toISOString());
-    }
+    // Set expiration to now (immediately expires)
+    setExpiration(new Date().toISOString());
     setShowCloseConfirm(false);
   };
 
@@ -124,24 +104,24 @@ const UploadWindowControls: React.FC<UploadWindowControlsProps> = ({
           </div>
           
           {/* Set 4: Enhanced Countdown Display */}
-          {!isExpired && detailedTimeRemaining && (
+          {!isExpired && (
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg p-4 border border-amber-200 mb-3">
               <div className="text-center mb-2">
                 <span className="text-xs font-medium text-amber-600 uppercase tracking-wider">Time Remaining</span>
               </div>
               <div className="flex justify-center items-center gap-3">
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-amber-700">{detailedTimeRemaining.days}</div>
+                  <div className="text-3xl font-bold text-amber-700">{timeRemaining.days}</div>
                   <div className="text-xs text-amber-600">Days</div>
                 </div>
                 <div className="text-2xl text-amber-400 font-light">:</div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-amber-700">{detailedTimeRemaining.hours}</div>
+                  <div className="text-3xl font-bold text-amber-700">{timeRemaining.hours}</div>
                   <div className="text-xs text-amber-600">Hours</div>
                 </div>
                 <div className="text-2xl text-amber-400 font-light">:</div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-amber-700">{detailedTimeRemaining.minutes}</div>
+                  <div className="text-3xl font-bold text-amber-700">{timeRemaining.minutes}</div>
                   <div className="text-xs text-amber-600">Minutes</div>
                 </div>
               </div>
@@ -181,7 +161,7 @@ const UploadWindowControls: React.FC<UploadWindowControlsProps> = ({
               ) : (
                 <button
                   onClick={() => setShowCloseConfirm(true)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-50 text-red-600 text-sm font-medium rounded-lg border border-red-200 hover:bg-red-100 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-50 text-red-700 text-sm font-medium rounded-lg border border-red-200 hover:bg-red-100 transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -247,24 +227,26 @@ const UploadWindowControls: React.FC<UploadWindowControlsProps> = ({
           
           <div className="flex items-center gap-2 mb-3">
             <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs text-gray-400 uppercase">or custom date</span>
+            <span className="text-xs text-gray-500 uppercase">or custom date</span>
             <div className="flex-1 h-px bg-gray-200"></div>
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1">
-              <label className="block text-xs text-gray-500 mb-1">Date</label>
+              <label htmlFor="window-date" className="block text-xs text-gray-500 mb-1">Date</label>
               <input
+                id="window-date"
                 type="date"
                 value={newExpirationDate}
                 onChange={(e) => setNewExpirationDate(e.target.value)}
-                min={new Date().toISOString().split('T')[0]}
+                min={new Date().toLocaleDateString('en-CA')}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div className="w-full sm:w-32">
-              <label className="block text-xs text-gray-500 mb-1">Time</label>
+              <label htmlFor="window-time" className="block text-xs text-gray-500 mb-1">Time</label>
               <input
+                id="window-time"
                 type="time"
                 value={newExpirationTime}
                 onChange={(e) => setNewExpirationTime(e.target.value)}

@@ -24,7 +24,7 @@ export interface PublishedDraft {
 
 // In-memory store for published drafts
 // In production, this would be persisted to a database
-let publishedDraftsStore: PublishedDraft[] = [
+const publishedDraftsStore: PublishedDraft[] = [
   // Sample published drafts for demonstration
   {
     id: 'draft-hackathon-2024',

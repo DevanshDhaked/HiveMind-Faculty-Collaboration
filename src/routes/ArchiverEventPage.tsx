@@ -13,6 +13,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 import { generateUploadLink, isUploadWindowExpired } from '../data/events';
 import { facultyMembers } from '../data/faculty';
+import { copyToClipboard } from '../utils/downloadUtils';
 import UploadWindowControls from '../components/UploadWindowControls';
 import ArchivalActions from '../components/ArchivalActions';
 
@@ -190,13 +191,14 @@ const ArchiverEventPage: React.FC = () => {
                 <input
                   type="text"
                   readOnly
+                  aria-label="Upload link"
                   value={uploadLink}
-                  className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-700"
+                  className="flex-1 min-w-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-700"
                 />
                 <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(uploadLink);
-                    showNotification('Link copied to clipboard!');
+                  onClick={async () => {
+                    const copied = await copyToClipboard(uploadLink);
+                    showNotification(copied ? 'Link copied to clipboard!' : 'Could not copy the link.');
                   }}
                   className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
                 >
@@ -239,7 +241,7 @@ const ArchiverEventPage: React.FC = () => {
                     value={newPhotoUrl}
                     onChange={(e) => setNewPhotoUrl(e.target.value)}
                     disabled={!canAddMedia}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"
@@ -262,7 +264,7 @@ const ArchiverEventPage: React.FC = () => {
                     value={newVideoUrl}
                     onChange={(e) => setNewVideoUrl(e.target.value)}
                     disabled={!canAddMedia}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"
@@ -285,7 +287,7 @@ const ArchiverEventPage: React.FC = () => {
                     value={newDocUrl}
                     onChange={(e) => setNewDocUrl(e.target.value)}
                     disabled={!canAddMedia}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"
@@ -317,8 +319,8 @@ const ArchiverEventPage: React.FC = () => {
                       />
                       {canAddMedia && (
                         <button
-                          onClick={() => removeMedia('photos', index)}
-                          className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                          onClick={() => removeMedia('photos', index)} aria-label={`Remove photo ${index + 1}`}
+                          className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity flex items-center justify-center"
                         >
                           ×
                         </button>
@@ -327,7 +329,7 @@ const ArchiverEventPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">No photos added yet</p>
+                <p className="text-sm text-gray-500">No photos added yet</p>
               )}
             </div>
 
@@ -344,8 +346,8 @@ const ArchiverEventPage: React.FC = () => {
                       </a>
                       {canAddMedia && (
                         <button
-                          onClick={() => removeMedia('videos', index)}
-                          className="text-red-500 hover:text-red-700"
+                          onClick={() => removeMedia('videos', index)} aria-label={`Remove video ${index + 1}`}
+                          className="px-2 py-1 text-red-500 hover:text-red-700"
                         >
                           ×
                         </button>
@@ -354,7 +356,7 @@ const ArchiverEventPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">No videos added yet</p>
+                <p className="text-sm text-gray-500">No videos added yet</p>
               )}
             </div>
 
@@ -371,8 +373,8 @@ const ArchiverEventPage: React.FC = () => {
                       </a>
                       {canAddMedia && (
                         <button
-                          onClick={() => removeMedia('documents', index)}
-                          className="text-red-500 hover:text-red-700"
+                          onClick={() => removeMedia('documents', index)} aria-label={`Remove document ${index + 1}`}
+                          className="px-2 py-1 text-red-500 hover:text-red-700"
                         >
                           ×
                         </button>
@@ -381,7 +383,7 @@ const ArchiverEventPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">No documents added yet</p>
+                <p className="text-sm text-gray-500">No documents added yet</p>
               )}
             </div>
           </div>
@@ -476,7 +478,7 @@ const ArchiverEventPage: React.FC = () => {
                 !event.mediaLinks.eventGroup.videos?.length && 
                 !event.mediaLinks.eventGroup.audio?.length && 
                 !event.mediaLinks.eventGroup.textNotes?.length) && (
-                <p className="text-sm text-gray-400">No content captured by Event Group yet.</p>
+                <p className="text-sm text-gray-500">No content captured by Event Group yet.</p>
               )}
             </div>
           )}
