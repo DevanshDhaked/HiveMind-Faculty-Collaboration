@@ -18,6 +18,13 @@ interface EventGroupContentCaptureProps {
   readOnly?: boolean;
 }
 
+// Shown in place of a photo that cannot be loaded
+const invalidPhoto =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#e5e7eb"/><text x="100" y="105" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#4b5563">Invalid URL</text></svg>'
+  );
+
 type MediaType = 'photos' | 'videos' | 'audio' | 'textNotes';
 
 interface MediaTab {
@@ -86,7 +93,8 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
     }
   };
 
-  const addItem = () => {
+  const addItem = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!inputValue.trim()) return;
 
     const newMedia = { ...media };
@@ -126,7 +134,7 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
-        <nav className="flex -mb-px px-6" aria-label="Tabs">
+        <nav className="flex -mb-px px-6 overflow-x-auto" aria-label="Tabs">
           {mediaTabs.map((tab) => (
             <button
               key={tab.key}
@@ -156,11 +164,12 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
       {/* Input Section */}
       {!readOnly && (
         <div className="px-6 py-4 border-b border-gray-200">
-          <div className="flex gap-3">
+          <form className="flex gap-3" onSubmit={addItem}>
             {activeTab === 'textNotes' ? (
               <textarea
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                aria-label={getPlaceholder()}
                 placeholder={getPlaceholder()}
                 rows={3}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
@@ -170,19 +179,19 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
                 type="url"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                aria-label={getPlaceholder()}
                 placeholder={getPlaceholder()}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                onKeyDown={(e) => e.key === 'Enter' && addItem()}
               />
             )}
             <button
-              onClick={addItem}
+              type="submit"
               disabled={!inputValue.trim()}
               className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
             >
               Add {activeTab === 'textNotes' ? 'Note' : 'URL'}
             </button>
-          </div>
+          </form>
         </div>
       )}
 
@@ -206,13 +215,14 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
                     alt={`Photo ${index + 1}`}
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200?text=Invalid+URL';
+                      e.currentTarget.src = invalidPhoto;
                     }}
                   />
                   {!readOnly && (
                     <button
                       onClick={() => removeItem('photos', index)}
-                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label={`Remove photo ${index + 1}`}
+                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -257,7 +267,8 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
                   {!readOnly && (
                     <button
                       onClick={() => removeItem('videos', index)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                      aria-label={`Remove video ${index + 1}`}
+                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -302,7 +313,8 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
                   {!readOnly && (
                     <button
                       onClick={() => removeItem('audio', index)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                      aria-label={`Remove audio ${index + 1}`}
+                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -335,7 +347,8 @@ const EventGroupContentCapture: React.FC<EventGroupContentCaptureProps> = ({
                   {!readOnly && (
                     <button
                       onClick={() => removeItem('textNotes', index)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                      aria-label={`Remove note ${index + 1}`}
+                      className="p-2 text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

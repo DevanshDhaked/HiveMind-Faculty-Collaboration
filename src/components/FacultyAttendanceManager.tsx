@@ -95,13 +95,14 @@ const FacultyAttendanceManager: React.FC<FacultyAttendanceManagerProps> = ({
 
       {/* Search & Filters */}
       <div className="px-6 py-4 border-b border-gray-200 space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-48">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
               type="text"
+              aria-label="Search faculty"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search faculty by name or department..."
@@ -179,6 +180,7 @@ const FacultyAttendanceManager: React.FC<FacultyAttendanceManagerProps> = ({
                     ) : (
                       <input
                         type="checkbox"
+                        aria-label={`${faculty.name} attended`}
                         checked={isAttended}
                         onChange={() => {}}
                         className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"

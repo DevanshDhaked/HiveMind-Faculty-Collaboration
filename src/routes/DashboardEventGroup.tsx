@@ -17,6 +17,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 import { type Event, type EventStatus, type EventGroupMedia, type FacultyAttendance, generateRegistrationUrl } from '../data/events';
+import { copyToClipboard } from '../utils/downloadUtils';
 import EventForm from '../components/EventForm';
 import SectionHeading from '../components/SectionHeading';
 import EventGroupContentCapture from '../components/EventGroupContentCapture';
@@ -96,7 +97,8 @@ const DashboardEventGroup: React.FC = () => {
   const handleSaveEvent = (eventData: Partial<Event>) => {
     if (editingEvent) {
       // Update existing event using context
-      updateEvent(editingEvent.id, eventData);
+      updateEvent(editingEvent.id, { ...eventData, status: 'draft' });
+      if (eventData.status === 'upcoming') publishEvent(editingEvent.id);
     } else {
       // Create new event using context
       const newEvent: Event = {
@@ -107,13 +109,15 @@ const DashboardEventGroup: React.FC = () => {
         type: eventData.type || '',
         shortDescription: eventData.shortDescription || '',
         fullDescription: eventData.fullDescription,
-        status: eventData.status || 'draft',
+        status: 'draft',
         eventGroupId: CURRENT_EVENT_GROUP_ID,
         venue: eventData.venue,
         imageUrl: eventData.imageUrl,
         lastUpdated: new Date().toISOString().split('T')[0],
       };
       addEvent(newEvent);
+      // Publishing is a separate step so the registration link is created too
+      if (eventData.status === 'upcoming') publishEvent(newEvent.id);
     }
 
     setShowForm(false);
@@ -139,13 +143,13 @@ const DashboardEventGroup: React.FC = () => {
   };
 
   // Generate new registration link
-  const handleGenerateLink = (eventId: string) => {
+  const handleGenerateLink = async (eventId: string) => {
     const event = myEvents.find((e) => e.id === eventId);
     if (event) {
       const newUrl = generateRegistrationUrl(eventId, event.title);
       updateEvent(eventId, { registrationUrl: newUrl });
-      navigator.clipboard.writeText(newUrl);
-      alert('Registration link generated and copied to clipboard!');
+      const copied = await copyToClipboard(newUrl);
+      alert(copied ? 'Registration link generated and copied to clipboard!' : 'Registration link generated, but it could not be copied.');
     }
   };
 
@@ -155,9 +159,9 @@ const DashboardEventGroup: React.FC = () => {
   };
 
   // Copy registration link to clipboard
-  const handleCopyLink = (url: string) => {
-    navigator.clipboard.writeText(url);
-    alert('Registration link copied to clipboard!');
+  const handleCopyLink = async (url: string) => {
+    const copied = await copyToClipboard(url);
+    alert(copied ? 'Registration link copied to clipboard!' : 'Could not copy the link.');
   };
 
   // Format datetime for display
@@ -225,6 +229,7 @@ const DashboardEventGroup: React.FC = () => {
                     setShowForm(false);
                     setEditingEvent(null);
                   }}
+                  aria-label="Close"
                   className="text-gray-400 hover:text-gray-600"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -262,6 +267,7 @@ const DashboardEventGroup: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setManagingEvent(null)}
+                  aria-label="Close"
                   className="text-gray-400 hover:text-gray-600"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,7 +361,9 @@ const DashboardEventGroup: React.FC = () => {
 
       {/* My Events Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <SectionHeading title="My Events" subtitle="Manage your event submissions" />
+        <div className="px-6 pt-6">
+          <SectionHeading title="My Events" subtitle="Manage your event submissions" />
+        </div>
         
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -414,6 +422,7 @@ const DashboardEventGroup: React.FC = () => {
                           onClick={() => handleCopyLink(event.registrationUrl!)}
                           className="text-blue-600 hover:text-blue-800"
                           title="Copy link"
+                          aria-label={`Copy link for ${event.title}`}
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -443,7 +452,7 @@ const DashboardEventGroup: React.FC = () => {
                           </button>
                           <button
                             onClick={() => handlePublish(event.id)}
-                            className="px-3 py-1 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 transition-colors"
+                            className="px-3 py-1 bg-green-700 text-white text-sm rounded-md hover:bg-green-800 transition-colors"
                           >
                             Publish
                           </button>
@@ -516,17 +525,17 @@ const DashboardEventGroup: React.FC = () => {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="text-2xl font-bold text-gray-700">{counts.draft}</div>
           <div className="text-gray-500">Draft Events</div>
-          <p className="text-xs text-gray-400 mt-2">Visible only to you</p>
+          <p className="text-xs text-gray-500 mt-2">Visible only to you</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="text-2xl font-bold text-green-600">{counts.upcoming}</div>
           <div className="text-gray-500">Published Events</div>
-          <p className="text-xs text-gray-400 mt-2">Visible on public homepage</p>
+          <p className="text-xs text-gray-500 mt-2">Visible on public homepage</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="text-2xl font-bold text-blue-600">{counts.ended}</div>
           <div className="text-gray-500">Ended Events</div>
-          <p className="text-xs text-gray-400 mt-2">Gallery available</p>
+          <p className="text-xs text-gray-500 mt-2">Gallery available</p>
         </div>
       </div>
     </div>

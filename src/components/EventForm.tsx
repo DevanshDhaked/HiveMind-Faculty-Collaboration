@@ -72,10 +72,15 @@ const EventForm: React.FC<EventFormProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent, status: EventStatus = 'draft') => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement | HTMLButtonElement>, status: EventStatus = 'draft') => {
     e.preventDefault();
 
     if (!validateForm()) {
+      return;
+    }
+
+    // The Publish button is not a submit button, so run the browser's own checks (cover image URL)
+    if (e.currentTarget instanceof HTMLButtonElement && !e.currentTarget.form?.reportValidity()) {
       return;
     }
 
@@ -265,6 +270,7 @@ const EventForm: React.FC<EventFormProps> = ({
           {formData.imageUrl && (
             <div className="mt-2">
               <img
+                key={formData.imageUrl} // a fresh element, as a failed one stays hidden
                 src={formData.imageUrl}
                 alt="Preview"
                 className="w-32 h-20 object-cover rounded-lg border border-gray-200"
