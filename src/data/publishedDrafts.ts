@@ -301,13 +301,6 @@ const publishedDraftsStore: PublishedDraft[] = [
 ];
 
 /**
- * Get all published drafts
- */
-export function getPublishedDrafts(): PublishedDraft[] {
-  return [...publishedDraftsStore];
-}
-
-/**
  * Get published drafts within a date range
  */
 export function getPublishedDraftsByDateRange(startDate: string, endDate: string): PublishedDraft[] {
@@ -317,13 +310,6 @@ export function getPublishedDraftsByDateRange(startDate: string, endDate: string
     const end = new Date(endDate);
     return draftDate >= start && draftDate <= end;
   }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-}
-
-/**
- * Get published draft by event ID
- */
-export function getPublishedDraftByEventId(eventId: string): PublishedDraft | undefined {
-  return publishedDraftsStore.find((draft) => draft.eventId === eventId);
 }
 
 /**
@@ -339,18 +325,4 @@ export function addPublishedDraft(draft: PublishedDraft): void {
     // Add new draft
     publishedDraftsStore.push(draft);
   }
-}
-
-/**
- * Check if an event has a published draft
- */
-export function hasPublishedDraft(eventId: string): boolean {
-  return publishedDraftsStore.some((draft) => draft.eventId === eventId);
-}
-
-/**
- * Get count of published drafts
- */
-export function getPublishedDraftCount(): number {
-  return publishedDraftsStore.length;
 }

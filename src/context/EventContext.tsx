@@ -26,8 +26,6 @@ interface EventContextType {
   archiveEvent: (eventId: string) => void;
   // Getters
   getEventById: (eventId: string) => Event | undefined;
-  getEventsByStatus: (status: EventStatus) => Event[];
-  getEventsByEventGroup: (eventGroupId: string) => Event[];
 }
 
 const EventContext = createContext<EventContextType | undefined>(undefined);
@@ -157,18 +155,6 @@ export const EventProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return events.find(e => e.id === eventId);
   }, [events]);
 
-  // Get events by status
-  const getEventsByStatus = useCallback((status: EventStatus) => {
-    return events
-      .filter(e => e.status === status)
-      .sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
-  }, [events]);
-
-  // Get events by event group
-  const getEventsByEventGroup = useCallback((eventGroupId: string) => {
-    return events.filter(e => e.eventGroupId === eventGroupId);
-  }, [events]);
-
   const value: EventContextType = {
     events,
     addEvent,
@@ -181,8 +167,6 @@ export const EventProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     updateArchivalInfo,
     archiveEvent,
     getEventById,
-    getEventsByStatus,
-    getEventsByEventGroup,
   };
 
   return (

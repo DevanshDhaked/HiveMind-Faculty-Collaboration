@@ -82,26 +82,6 @@ export interface NewsletterTemplate {
   createdAt?: string;
 }
 
-// Draft object for email/newsletter generation
-export interface NewsletterDraft {
-  id: string;
-  eventId: string;
-  templateId: string;
-  subject: string;
-  bodyHtml: string;
-  recipients: string[];
-  attachments: string[];
-  createdAt: string;
-  customizations: {
-    title?: string;
-    summary?: string;
-    selectedPhotos: string[];
-    facultyNames: string[];
-    customQuotes: string[];
-    additionalSections: TemplateSection[];
-  };
-}
-
 // ============================================
 // PREDEFINED TEMPLATES (6+)
 // ============================================
@@ -949,16 +929,6 @@ export const predefinedTemplates: NewsletterTemplate[] = [
     },
   },
 ];
-
-// Helper function to get template by ID
-export const getTemplateById = (id: string): NewsletterTemplate | undefined => {
-  return predefinedTemplates.find(t => t.id === id);
-};
-
-// Helper function to get templates by category
-export const getTemplatesByCategory = (category: NewsletterTemplate['category']): NewsletterTemplate[] => {
-  return predefinedTemplates.filter(t => t.category === category);
-};
 
 // Blank template for custom creation
 export const blankTemplate: NewsletterTemplate = {

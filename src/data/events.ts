@@ -122,16 +122,6 @@ export const eventTypes = [
   'Training',
 ];
 
-// Event Group IDs (simulating different event groups for different clubs)
-export const eventGroups = [
-  { id: 'eg-robotics', name: 'Robotics Club Event Group', club: 'Robotics Club' },
-  { id: 'eg-coding', name: 'Coding Club Event Group', club: 'Coding Club' },
-  { id: 'eg-aiml', name: 'AI/ML Club Event Group', club: 'AI/ML Club' },
-  { id: 'eg-cultural', name: 'Cultural Committee Event Group', club: 'Cultural Committee' },
-  { id: 'eg-sports', name: 'Sports Committee Event Group', club: 'Sports Committee' },
-  { id: 'eg-photo', name: 'Photography Club Event Group', club: 'Photography Club' },
-];
-
 // Mock events data
 export const initialEvents: Event[] = [
   // UPCOMING EVENTS (published, visible on homepage)
@@ -467,33 +457,6 @@ export const initialEvents: Event[] = [
   },
 ];
 
-// Helper functions
-
-/**
- * Get all published (upcoming) events for public homepage
- */
-export const getUpcomingEvents = (events: Event[]) => {
-  return events
-    .filter((e) => e.status === 'upcoming')
-    .sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
-};
-
-/**
- * Get all ended events
- */
-export const getEndedEvents = (events: Event[]) => {
-  return events
-    .filter((e) => e.status === 'ended')
-    .sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
-};
-
-/**
- * Get events by event group ID (for dashboard)
- */
-export const getEventsByEventGroup = (events: Event[], eventGroupId: string) => {
-  return events.filter((e) => e.eventGroupId === eventGroupId);
-};
-
 /**
  * Get event by ID
  */
@@ -558,28 +521,6 @@ export const generateRegistrationUrl = (eventId: string, eventTitle: string) => 
   return `https://register.eventportal.edu/${slug}-${eventId}`;
 };
 
-// =====================
-// Set 2: Archiver Helpers
-// =====================
-
-/**
- * Get all archived events
- */
-export const getArchivedEvents = (events: Event[]) => {
-  return events
-    .filter((e) => e.status === 'archived')
-    .sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
-};
-
-/**
- * Get events that need archival work (ended but not yet archived)
- */
-export const getEventsForArchival = (events: Event[]) => {
-  return events
-    .filter((e) => e.status === 'ended')
-    .sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
-};
-
 /**
  * Check if upload window is expired for an event
  */
@@ -594,12 +535,4 @@ export const isUploadWindowExpired = (event: Event): boolean => {
 export const generateUploadLink = (eventId: string, eventTitle: string) => {
   const slug = eventTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
   return `https://upload.eventportal.edu/${slug}-${eventId}`;
-};
-
-/**
- * Generate a mock AI summary for an event
- */
-export const generateMockSummary = (event: Event): string => {
-  const mediaCount = (event.mediaLinks?.photos?.length || 0) + (event.mediaLinks?.videos?.length || 0);
-  return `${event.title} was a successful ${event.type.toLowerCase()} organized by ${event.club}. The event took place at ${event.venue || 'the campus'} and featured various engaging activities. A total of ${mediaCount} media items were captured during the event. Participants had an enriching experience with valuable takeaways and memorable moments. The event showcased the vibrant culture and spirit of our college community.`;
 };

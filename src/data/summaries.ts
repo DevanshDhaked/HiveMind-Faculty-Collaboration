@@ -821,11 +821,3 @@ export function getSummaryByCategory(
 export function hasSummaries(eventId: string): boolean {
   return getSummariesForEvent(eventId).length > 0;
 }
-
-/**
- * Get all available categories for an event
- */
-export function getAvailableCategories(eventId: string): SummaryCategory[] {
-  const summaries = getSummariesForEvent(eventId);
-  return summaries.map((s) => s.category);
-}

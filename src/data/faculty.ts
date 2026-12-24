@@ -122,24 +122,4 @@ export const getFacultyById = (id: string): Faculty | undefined => {
   return facultyMembers.find(f => f.id === id);
 };
 
-// Helper function to get multiple faculty by IDs
-export const getFacultyByIds = (ids: string[]): Faculty[] => {
-  return facultyMembers.filter(f => ids.includes(f.id));
-};
-
-// Helper function to get all faculty
-export const getAllFaculty = (): Faculty[] => {
-  return facultyMembers;
-};
-
-// Helper function to search faculty by name or department
-export const searchFaculty = (query: string): Faculty[] => {
-  const lowerQuery = query.toLowerCase();
-  return facultyMembers.filter(f => 
-    f.name.toLowerCase().includes(lowerQuery) ||
-    f.department.toLowerCase().includes(lowerQuery) ||
-    f.lab.toLowerCase().includes(lowerQuery)
-  );
-};
-
 export default facultyMembers;
