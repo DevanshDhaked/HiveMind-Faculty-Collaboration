@@ -13,7 +13,6 @@ import React, { useState, useEffect } from 'react';
 import type { Faculty } from '../data/faculty';
 
 interface RequestMeetingModalProps {
-  isOpen: boolean;
   onClose: () => void;
   recipientFaculty: Faculty;
   senderFaculty: Faculty;
@@ -21,21 +20,13 @@ interface RequestMeetingModalProps {
 }
 
 const RequestMeetingModal: React.FC<RequestMeetingModalProps> = ({
-  isOpen,
   onClose,
   recipientFaculty,
   senderFaculty,
   eventTitle,
 }) => {
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [isSent, setIsSent] = useState(false);
-
-  // Initialize email content when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setSubject(`Discussion Request Regarding ${eventTitle}`);
-      setBody(`Hello ${recipientFaculty.name},
+  const [subject, setSubject] = useState(`Discussion Request Regarding ${eventTitle}`);
+  const [body, setBody] = useState(`Hello ${recipientFaculty.name},
 
 I missed the "${eventTitle}" event, but I noticed you attended. I would appreciate a short discussion about your insights on the event.
 
@@ -44,19 +35,17 @@ Let me know your preferred time.
 Regards,
 ${senderFaculty.name}
 ${senderFaculty.department}`);
-      setIsSent(false);
-    }
-  }, [isOpen, recipientFaculty, senderFaculty, eventTitle]);
+  const [isSent, setIsSent] = useState(false);
 
-  const handleSendDraft = () => {
-    // Mock sending - in real app would integrate with Outlook API
-    setIsSent(true);
-    setTimeout(() => {
-      onClose();
-    }, 2000);
-  };
+  // Mock sending - in real app would integrate with Outlook API
+  const handleSendDraft = () => setIsSent(true);
 
-  if (!isOpen) return null;
+  // Close shortly after the confirmation shows
+  useEffect(() => {
+    if (!isSent) return;
+    const timer = setTimeout(onClose, 2000);
+    return () => clearTimeout(timer);
+  }, [isSent, onClose]);
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -79,6 +68,7 @@ ${senderFaculty.department}`);
             </div>
             <button
               onClick={onClose}
+              aria-label="Close"
               className="text-white/80 hover:text-white transition-colors"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,7 +99,7 @@ ${senderFaculty.department}`);
               <div className="p-6 space-y-4">
                 {/* From */}
                 <div className="flex items-center gap-3">
-                  <label className="w-16 text-sm font-medium text-gray-500">From:</label>
+                  <span className="w-16 text-sm font-medium text-gray-500">From:</span>
                   <div className="flex items-center gap-2 flex-1">
                     {senderFaculty.photoUrl && (
                       <img 
@@ -125,7 +115,7 @@ ${senderFaculty.department}`);
 
                 {/* To */}
                 <div className="flex items-center gap-3">
-                  <label className="w-16 text-sm font-medium text-gray-500">To:</label>
+                  <span className="w-16 text-sm font-medium text-gray-500">To:</span>
                   <div className="flex items-center gap-2 flex-1 bg-gray-50 px-3 py-2 rounded-lg">
                     {recipientFaculty.photoUrl && (
                       <img 
@@ -141,8 +131,9 @@ ${senderFaculty.department}`);
 
                 {/* Subject */}
                 <div className="flex items-center gap-3">
-                  <label className="w-16 text-sm font-medium text-gray-500">Subject:</label>
+                  <label htmlFor="meeting-subject" className="w-16 text-sm font-medium text-gray-500">Subject:</label>
                   <input
+                    id="meeting-subject"
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
@@ -153,6 +144,7 @@ ${senderFaculty.department}`);
                 {/* Body */}
                 <div className="mt-4">
                   <textarea
+                    aria-label="Message"
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     rows={10}
@@ -171,16 +163,16 @@ ${senderFaculty.department}`);
                   </h4>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <label className="text-gray-500 text-xs">Suggested Duration</label>
-                      <select className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                      <label htmlFor="meeting-duration" className="text-gray-500 text-xs">Suggested Duration</label>
+                      <select id="meeting-duration" className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                         <option>30 minutes</option>
                         <option>45 minutes</option>
                         <option>1 hour</option>
                       </select>
                     </div>
                     <div>
-                      <label className="text-gray-500 text-xs">Meeting Type</label>
-                      <select className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                      <label htmlFor="meeting-type" className="text-gray-500 text-xs">Meeting Type</label>
+                      <select id="meeting-type" className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                         <option>In-person</option>
                         <option>Microsoft Teams</option>
                         <option>Phone Call</option>

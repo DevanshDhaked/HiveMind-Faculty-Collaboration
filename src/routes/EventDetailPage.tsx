@@ -6,8 +6,8 @@
  * Updated for Set 6 - faculty summary widget with PDF/PNG download.
  */
 
-import React, { useMemo, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
 import type { EventStatus } from '../data/events';
 import { useAuth } from '../context/AuthContext';
@@ -24,12 +24,13 @@ import FacultySummaryWidget from '../components/FacultySummaryWidget';
 const EventDetailPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { role } = useAuth();
   const { events, getEventById } = useEvents();
 
   // State for faculty meeting request modal
-  const [meetingModalOpen, setMeetingModalOpen] = useState(false);
   const [selectedFacultyForMeeting, setSelectedFacultyForMeeting] = useState<Faculty | null>(null);
+  const closeMeetingModal = useCallback(() => setSelectedFacultyForMeeting(null), []);
   
   // State for click-to-open faculty detail panel (Set 4)
   const [selectedFacultyForPanel, setSelectedFacultyForPanel] = useState<Faculty | null>(null);
@@ -84,7 +85,8 @@ const EventDetailPage: React.FC = () => {
     archived: 'Archived',
   };
 
-  if (!event) {
+  // Drafts are only visible to the Event Group
+  if (!event || (event.status === 'draft' && role !== 'event-group')) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center">
@@ -115,7 +117,7 @@ const EventDetailPage: React.FC = () => {
       {/* Back button */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))} // 'default': opened directly, nothing to go back to
           className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
         >
           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,14 +330,19 @@ const EventDetailPage: React.FC = () => {
           </div>
         )}
 
-        {/* Request Meeting Modal */}
+        {/* Faculty Detail Panel - Click to Open (Set 4) */}
+        <FacultyDetailPanel
+          faculty={selectedFacultyForPanel}
+          eventTitle={event.title}
+          isOpen={selectedFacultyForPanel !== null}
+          onClose={() => setSelectedFacultyForPanel(null)}
+          onRequestMeeting={setSelectedFacultyForMeeting}
+        />
+
+        {/* Request Meeting Modal - after the panel so it opens on top of it */}
         {selectedFacultyForMeeting && (
           <RequestMeetingModal
-            isOpen={meetingModalOpen}
-            onClose={() => {
-              setMeetingModalOpen(false);
-              setSelectedFacultyForMeeting(null);
-            }}
+            onClose={closeMeetingModal}
             recipientFaculty={selectedFacultyForMeeting}
             senderFaculty={
               // In a real app, this would come from the logged-in faculty's profile
@@ -345,18 +352,6 @@ const EventDetailPage: React.FC = () => {
             eventTitle={event.title}
           />
         )}
-
-        {/* Faculty Detail Panel - Click to Open (Set 4) */}
-        <FacultyDetailPanel
-          faculty={selectedFacultyForPanel}
-          eventTitle={event.title}
-          isOpen={selectedFacultyForPanel !== null}
-          onClose={() => setSelectedFacultyForPanel(null)}
-          onRequestMeeting={(faculty) => {
-            setSelectedFacultyForMeeting(faculty);
-            setMeetingModalOpen(true);
-          }}
-        />
 
         {/* Faculty Summary Widget (Set 6) */}
         {summaryWidgetOpen && (

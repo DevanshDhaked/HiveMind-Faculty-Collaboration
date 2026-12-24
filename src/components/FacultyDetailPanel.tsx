@@ -190,7 +190,7 @@ const FacultyDetailPanel: React.FC<FacultyDetailPanelProps> = ({
               </button>
               <p className="text-xs text-gray-500 text-center mt-2">
                 {eventTitle 
-                  ? `Discuss "${eventTitle}" with ${faculty.name.split(' ')[0]}`
+                  ? `Discuss "${eventTitle}" with ${faculty.name}`
                   : 'Opens a pre-filled meeting request template'
                 }
               </p>

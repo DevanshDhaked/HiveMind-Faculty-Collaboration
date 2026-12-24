@@ -4,7 +4,7 @@
  * Updated for Set 2 + Set 3 workflow - supports documents and shows media source.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { MediaLinks } from '../data/events';
 
 interface EventGalleryProps {
@@ -14,9 +14,19 @@ interface EventGalleryProps {
 }
 
 const EventGallery: React.FC<EventGalleryProps> = ({ mediaLinks, eventTitle, showSource = false }) => {
-  const [activeTab, setActiveTab] = useState<'photos' | 'videos' | 'documents' | 'audio' | 'notes'>('photos');
+  const [chosenTab, setActiveTab] = useState<'photos' | 'videos' | 'documents' | 'audio' | 'notes'>('photos');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  // Close the photo viewer with Escape
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxOpen]);
 
   // Combine media from all sources
   const allPhotos = useMemo(() => {
@@ -59,6 +69,12 @@ const EventGallery: React.FC<EventGalleryProps> = ({ mediaLinks, eventTitle, sho
   const hasDocuments = allDocuments.length > 0;
   const hasAudio = allAudio.length > 0;
   const hasNotes = allNotes.length > 0;
+
+  // Fall back to the first kind of media this event has
+  const available = { photos: hasPhotos, videos: hasVideos, documents: hasDocuments, audio: hasAudio, notes: hasNotes };
+  const activeTab = available[chosenTab]
+    ? chosenTab
+    : (Object.keys(available) as (keyof typeof available)[]).find((tab) => available[tab]);
 
   if (!hasPhotos && !hasVideos && !hasDocuments && !hasAudio && !hasNotes) {
     return null;
@@ -367,6 +383,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ mediaLinks, eventTitle, sho
           {/* Close Button */}
           <button
             onClick={closeLightbox}
+            aria-label="Close photo"
             className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors"
           >
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -382,6 +399,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ mediaLinks, eventTitle, sho
                   e.stopPropagation();
                   prevImage();
                 }}
+                aria-label="Previous photo"
                 className="absolute left-4 text-white hover:text-gray-300 transition-colors"
               >
                 <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -393,6 +411,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ mediaLinks, eventTitle, sho
                   e.stopPropagation();
                   nextImage();
                 }}
+                aria-label="Next photo"
                 className="absolute right-4 text-white hover:text-gray-300 transition-colors"
               >
                 <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
