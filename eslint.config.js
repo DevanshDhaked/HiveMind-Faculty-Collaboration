@@ -20,4 +20,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // A context file exports its provider together with its hook. The only cost
+    // is a full reload, not a hot one, when that file is edited in development.
+    files: ['src/context/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])
