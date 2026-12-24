@@ -8,7 +8,7 @@ This guide will help you set up the College Event Management Portal on your loca
 
 Before you begin, make sure you have the following installed on your computer:
 
-### 1. Node.js (Version 18 or higher)
+### 1. Node.js (20.19 or later in the 20 series, or 22.12 or later)
 
 **Check if already installed:**
 ```bash
@@ -18,7 +18,7 @@ node --version
 **If not installed:**
 - **Windows/Mac:** Download from [https://nodejs.org](https://nodejs.org) (choose LTS version)
 - **Mac (using Homebrew):** `brew install node`
-- **Ubuntu/Debian:** `sudo apt install nodejs npm`
+- **Ubuntu/Debian:** Download from [https://nodejs.org](https://nodejs.org) (the version in `apt` is often too old)
 
 ### 2. Git
 
@@ -46,19 +46,14 @@ git --version
 Open your terminal (Command Prompt on Windows, Terminal on Mac/Linux) and run:
 
 ```bash
-git clone https://github.com/Drool3008/Design-Thinking-.git
+git clone https://github.com/DevanshDhaked/HiveMind-Faculty-Collaboration.git
 ```
 
 ### Step 2: Navigate to the Project Folder
 
 ```bash
-cd Design-Thinking-
+cd HiveMind-Faculty-Collaboration
 ```
-
-> **Note:** If the folder name has special characters, you might need to use quotes:
-> ```bash
-> cd "Design-Thinking-"
-> ```
 
 ### Step 3: Install Dependencies
 
@@ -78,7 +73,7 @@ npm run dev
 
 You should see output like:
 ```
-VITE ready in XXX ms
+ROLLDOWN-VITE ready in XXX ms
 
 ➜  Local:   http://localhost:5173/
 ➜  Network: use --host to expose
@@ -111,7 +106,7 @@ You should now see the College Event Management Portal running!
 - Or close the other application using port 5173
 
 ### "Module not found" errors
-- Delete `node_modules` folder and `package-lock.json`
+- Delete the `node_modules` folder
 - Run `npm install` again
 
 ### Blank page or errors in browser
@@ -135,13 +130,14 @@ You should now see the College Event Management Portal running!
 ## Project Structure Overview
 
 ```
-Design-Thinking-/
+HiveMind-Faculty-Collaboration/
 ├── public/              # Static files (favicon, images)
 ├── src/
 │   ├── components/      # Reusable UI pieces (buttons, cards, modals)
 │   ├── context/         # Shared app state (user roles, events data)
 │   ├── data/            # Mock data (events, faculty members)
 │   ├── routes/          # Page components (dashboards, landing page)
+│   ├── utils/           # Event Book builder and download helpers
 │   ├── App.tsx          # Main app with routing setup
 │   └── main.tsx         # App entry point
 ├── index.html           # HTML template
@@ -166,30 +162,27 @@ Design-Thinking-/
 
 ## Deploying to Production
 
-### Option 1: Vercel (Easiest)
+The app has one HTML page and handles addresses such as `/events/1` itself, so the host must send every address to `index.html`. Without that, refreshing any page other than the homepage shows "404 Not Found".
+
+### Option 1: Vercel
 
 1. Push your code to GitHub
-2. Go to [vercel.com](https://vercel.com)
-3. Click "Import Project" and select your GitHub repo
-4. Vercel auto-detects Vite and deploys automatically
+2. Go to [vercel.com](https://vercel.com) and import the repository
+3. Add a rewrite from `/(.*)` to `/index.html` in a `vercel.json` file
 
 ### Option 2: Netlify
 
 1. Run `npm run build` locally
-2. Go to [netlify.com](https://netlify.com)
-3. Drag and drop the `dist/` folder to deploy
+2. Add a file named `_redirects` to `dist/` containing `/* /index.html 200`
+3. Go to [netlify.com](https://netlify.com) and drag and drop the `dist/` folder
 
-### Option 3: GitHub Pages
-
-1. Install gh-pages: `npm install gh-pages --save-dev`
-2. Add to package.json scripts: `"deploy": "npm run build && gh-pages -d dist"`
-3. Run: `npm run deploy`
+GitHub Pages does not work without code changes, because it serves the app from a subfolder.
 
 ---
 
 ## Need Help?
 
-- Check the [README.md](./README.md) for workflow documentation
+- Check the [README.md](./README.md) for what the app does
 - Open an issue on GitHub if you encounter problems
 - Make sure you're using the latest version of the code (`git pull`)
 
@@ -199,10 +192,10 @@ Design-Thinking-/
 
 ```bash
 # 1. Clone
-git clone https://github.com/Drool3008/Design-Thinking-.git
+git clone https://github.com/DevanshDhaked/HiveMind-Faculty-Collaboration.git
 
 # 2. Enter folder
-cd Design-Thinking-
+cd HiveMind-Faculty-Collaboration
 
 # 3. Install packages
 npm install
