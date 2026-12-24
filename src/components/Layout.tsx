@@ -4,7 +4,7 @@
  * Provides consistent page structure across the portal.
  */
 
-import React, { useLayoutEffect } from 'react';
+import React, { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -25,7 +25,7 @@ const Layout: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<p role="status" className="p-8 text-center text-gray-600">Loading…</p>}><Outlet /></Suspense>
       </main>
       <Footer />
     </div>

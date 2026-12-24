@@ -12,6 +12,7 @@
  * - /dashboard/archiver : Archiver dashboard
  */
 
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth, type UserRole } from './context/AuthContext';
 
@@ -23,12 +24,12 @@ import LandingPage from './routes/LandingPage';
 import EventDetailPage from './routes/EventDetailPage';
 import LoginPage from './routes/LoginPage';
 
-// Dashboard Routes
-import DashboardEventGroup from './routes/DashboardEventGroup';
-import DashboardOrganiser from './routes/DashboardOrganiser';
-import DashboardFaculty from './routes/DashboardFaculty';
-import DashboardArchiver from './routes/DashboardArchiver';
-import ArchiverEventPage from './routes/ArchiverEventPage';
+// Dashboard Routes - loaded only when a role needs them
+const DashboardEventGroup = lazy(() => import('./routes/DashboardEventGroup'));
+const DashboardOrganiser = lazy(() => import('./routes/DashboardOrganiser'));
+const DashboardFaculty = lazy(() => import('./routes/DashboardFaculty'));
+const DashboardArchiver = lazy(() => import('./routes/DashboardArchiver'));
+const ArchiverEventPage = lazy(() => import('./routes/ArchiverEventPage'));
 
 /**
  * Protected Route Component
