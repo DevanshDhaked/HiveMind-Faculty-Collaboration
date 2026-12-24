@@ -22,9 +22,12 @@ export interface DownloadResult {
  */
 export type StatusCallback = (message: string) => void;
 
+// Color functions html2canvas cannot read. Tailwind v4 writes oklch(), which the
+// production build turns into lab().
+const modernColor = /\b(?:oklch|oklab|lch|lab|color)\([^)]*\)/g;
+
 /**
- * html2canvas cannot read the oklch() colors Tailwind v4 emits, so rewrite
- * them as rgba on the cloned nodes before it parses them.
+ * Rewrite modern colors as rgba on the cloned nodes before html2canvas parses them
  */
 function convertColorsToRgb(root: HTMLElement): void {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -41,9 +44,9 @@ function convertColorsToRgb(root: HTMLElement): void {
     const computed = view.getComputedStyle(el);
     Array.from(computed).forEach((prop) => {
       const value = computed.getPropertyValue(prop);
-      if (!prop.startsWith('--') && value.includes('okl')) {
-        el.style.setProperty(prop, value.replace(/okl(?:ch|ab)\([^)]*\)/g, toRgba));
-      }
+      if (prop.startsWith('--')) return;
+      const readable = value.replace(modernColor, toRgba);
+      if (readable !== value) el.style.setProperty(prop, readable);
     });
   });
 }
@@ -104,7 +107,8 @@ export function addCanvasPages(
     const full = Math.floor((pageHeight - top - margin) * pxPerMm);
     let height = Math.min(full, canvas.height - y);
     const nextBreak = breaks.find((row) => row > y);
-    if (nextBreak && nextBreak <= y + full) {
+    // The book cover comes out a few pixels taller than A4, so allow for that
+    if (nextBreak && nextBreak <= y + full + 10) {
       height = nextBreak - y;
     } else if (y + height < canvas.height) {
       const lowest = Math.floor(full * 0.8);

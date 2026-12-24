@@ -429,7 +429,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div key={viewMode} className="flex-1 overflow-y-auto">
           {/* Step 1: Template Selection */}
           {viewMode === 'select' && (
             <div className="p-6">
