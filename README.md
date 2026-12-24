@@ -1,5 +1,7 @@
 # HiveMind
 
+**Live demo:** https://hive-mind-faculty-collaboration.vercel.app/
+
 HiveMind is a web portal that follows a college event from first draft to final archive. Event groups create events, archivers document them, and faculty read summaries and find colleagues who attended.
 
 **This is a prototype.** It has no backend, database or real accounts:
