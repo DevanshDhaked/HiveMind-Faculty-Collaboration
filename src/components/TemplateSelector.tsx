@@ -65,13 +65,20 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
       const parsed = JSON.parse(newTemplateJson);
       
       // Validate basic structure
-      if (!parsed.name || !parsed.layout || !parsed.layout.sections) {
+      if (typeof parsed?.name !== 'string' || !parsed.name || !Array.isArray(parsed.layout?.sections)) {
         throw new Error('Template must have name and layout with sections');
       }
 
       const newTemplate: NewsletterTemplate = {
         ...blankTemplate,
         ...parsed,
+        category: parsed.category in categoryLabels ? parsed.category : blankTemplate.category,
+        // Fill in anything the pasted layout leaves out
+        layout: {
+          ...blankTemplate.layout,
+          ...parsed.layout,
+          colorScheme: { ...blankTemplate.layout.colorScheme, ...parsed.layout.colorScheme },
+        },
         id: `custom-${Date.now()}`,
         isCustom: true,
         createdAt: new Date().toISOString(),
@@ -270,6 +277,7 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
+                aria-label="Close"
                 className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -333,10 +341,11 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
 
               {/* JSON Import */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="template-json" className="block text-sm font-medium text-gray-700 mb-2">
                   Paste Template JSON
                 </label>
                 <textarea
+                  id="template-json"
                   value={newTemplateJson}
                   onChange={(e) => setNewTemplateJson(e.target.value)}
                   placeholder={`{

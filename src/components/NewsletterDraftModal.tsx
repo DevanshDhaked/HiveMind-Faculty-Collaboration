@@ -66,7 +66,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
       setCustomizations({
         title: event.title,
         summary: event.archival?.summary || event.fullDescription || event.shortDescription,
-        selectedPhotos: eventPhotos,
+        selectedPhotos: event.mediaLinks?.photos || [],
         customQuotes: [],
         highlights: [],
       });
@@ -389,6 +389,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="text-white/80 hover:text-white hover:bg-white/20 rounded-lg p-2 transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -399,21 +400,21 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
 
         {/* Progress Steps */}
         <div className="bg-gray-50 px-6 py-3 border-b">
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center sm:justify-center gap-4 overflow-x-auto">
             {[
               { id: 'select', label: '1. Select Template', icon: '📋' },
               { id: 'customize', label: '2. Customize', icon: '✏️' },
               { id: 'export', label: '3. Export', icon: '📤' },
             ].map((step, i) => (
               <React.Fragment key={step.id}>
-                {i > 0 && <div className="w-12 h-0.5 bg-gray-300" />}
+                {i > 0 && <div className="w-12 h-0.5 bg-gray-300 flex-shrink-0" />}
                 <button
                   onClick={() => {
                     if (step.id === 'select') setViewMode('select');
                     else if (step.id === 'customize' && selectedTemplate) setViewMode('customize');
                     else if (step.id === 'export' && generatedDraft) setViewMode('export');
                   }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  className={`flex flex-shrink-0 items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                     viewMode === step.id
                       ? 'bg-purple-600 text-white'
                       : 'bg-white text-gray-600 hover:bg-gray-100'
@@ -443,15 +444,16 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
 
           {/* Step 2: Customization */}
           {viewMode === 'customize' && selectedTemplate && (
-            <div className="flex h-full">
+            <div className="flex flex-col md:flex-row h-full">
               {/* Customization Panel */}
-              <div className="w-1/2 p-6 border-r overflow-y-auto max-h-[60vh]">
+              <div className="md:w-1/2 p-6 md:border-r md:overflow-y-auto md:max-h-[60vh]">
                 <h3 className="text-lg font-semibold mb-4">Customize Newsletter</h3>
 
                 {/* Title */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Newsletter Title</label>
+                  <label htmlFor="newsletter-title" className="block text-sm font-medium text-gray-700 mb-1">Newsletter Title</label>
                   <input
+                    id="newsletter-title"
                     type="text"
                     value={customizations.title}
                     onChange={(e) => setCustomizations((prev) => ({ ...prev, title: e.target.value }))}
@@ -461,8 +463,9 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
 
                 {/* Summary */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Event Summary</label>
+                  <label htmlFor="newsletter-summary" className="block text-sm font-medium text-gray-700 mb-1">Event Summary</label>
                   <textarea
+                    id="newsletter-summary"
                     value={customizations.summary}
                     onChange={(e) => setCustomizations((prev) => ({ ...prev, summary: e.target.value }))}
                     rows={4}
@@ -511,7 +514,8 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
                       type="text"
                       value={newHighlight}
                       onChange={(e) => setNewHighlight(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleAddHighlight()}
+                      onKeyDown={(e) => e.key === 'Enter' && handleAddHighlight()}
+                      aria-label="Add a highlight"
                       placeholder="Add a highlight..."
                       className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                     />
@@ -528,6 +532,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
                         <span className="flex-1">{h}</span>
                         <button
                           onClick={() => handleRemoveHighlight(i)}
+                          aria-label={`Remove highlight ${i + 1}`}
                           className="text-red-500 hover:text-red-700"
                         >
                           ×
@@ -545,7 +550,8 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
                       type="text"
                       value={newQuote}
                       onChange={(e) => setNewQuote(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleAddQuote()}
+                      onKeyDown={(e) => e.key === 'Enter' && handleAddQuote()}
+                      aria-label="Add a quote"
                       placeholder="Add a quote..."
                       className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                     />
@@ -562,6 +568,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
                         <span className="flex-1 italic">"{q}"</span>
                         <button
                           onClick={() => handleRemoveQuote(i)}
+                          aria-label={`Remove quote ${i + 1}`}
                           className="text-red-500 hover:text-red-700"
                         >
                           ×
@@ -581,7 +588,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
               </div>
 
               {/* Preview Panel */}
-              <div className="w-1/2 bg-gray-100 p-6 overflow-y-auto max-h-[60vh]">
+              <div className="md:w-1/2 bg-gray-100 p-6 md:overflow-y-auto md:max-h-[60vh]">
                 <h3 className="text-lg font-semibold mb-4">Live Preview</h3>
                 <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                   <NewsletterPreview
@@ -659,7 +666,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
                 </div>
 
                 {/* Action Buttons */}
-                <div className="grid grid-cols-3 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                   <button
                     onClick={handleCopyHtml}
                     className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"

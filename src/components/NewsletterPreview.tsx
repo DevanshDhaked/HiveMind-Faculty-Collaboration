@@ -5,7 +5,7 @@
  * Supports all template section types and customization.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { NewsletterTemplate, TemplateSection } from '../data/templates';
 import type { Event } from '../data/events';
 import type { Faculty } from '../data/faculty';
@@ -21,7 +21,7 @@ interface NewsletterPreviewProps {
     customQuotes: string[];
     highlights: string[];
   };
-  onUpdateCustomization: (key: string, value: any) => void;
+  onUpdateCustomization: (key: string, value: unknown) => void;
   isEditing?: boolean;
 }
 
@@ -35,6 +35,14 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
 }) => {
   const { layout } = template;
   const { colorScheme } = layout;
+
+  // Placeholder numbers, picked once so they do not change on every keystroke
+  const [sample] = useState(() => ({
+    issue: Math.floor(Math.random() * 100) + 1,
+    attendees: Math.floor(Math.random() * 200) + 50,
+    sessions: Math.floor(Math.random() * 10) + 3,
+    hours: Math.floor(Math.random() * 6) + 2,
+  }));
 
   // Format date for display
   const formatDate = (dateStr: string) => {
@@ -87,13 +95,13 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
               </div>
               <div className="text-right text-sm opacity-80">
                 <div>{formatDate(event.dateTime)}</div>
-                <div>Issue #{Math.floor(Math.random() * 100) + 1}</div>
+                <div>Issue #{sample.issue}</div>
               </div>
             </div>
           </div>
         );
 
-      case 'hero-image':
+      case 'hero-image': {
         const heroImage = photos[0] || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=400&fit=crop';
         return (
           <div key={section.id} className="relative">
@@ -110,6 +118,7 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             />
           </div>
         );
+      }
 
       case 'title-block':
         return (
@@ -195,7 +204,7 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
         );
 
       case 'photo-grid':
-      case 'photo-story':
+      case 'photo-story': {
         const gridPhotos = photos.slice(0, section.imageCount || 4);
         const columns = section.columns || 2;
         return (
@@ -227,8 +236,9 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             </div>
           </div>
         );
+      }
 
-      case 'two-column':
+      case 'two-column': {
         const twoColPhotos = photos.slice(0, section.imageCount || 4);
         return (
           <div key={section.id} className="py-6 px-8">
@@ -260,6 +270,7 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             </div>
           </div>
         );
+      }
 
       case 'faculty-spotlight':
         if (attendingFaculty.length === 0) return null;
@@ -298,7 +309,7 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
           </div>
         );
 
-      case 'quotes':
+      case 'quotes': {
         const defaultQuotes = [
           "An incredibly enriching experience that exceeded all expectations.",
           "The event brought together brilliant minds and fostered meaningful discussions.",
@@ -337,8 +348,9 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             </div>
           </div>
         );
+      }
 
-      case 'highlights':
+      case 'highlights': {
         const defaultHighlights = [
           "Engaging keynote sessions by industry experts",
           "Hands-on workshops with practical takeaways", 
@@ -381,12 +393,13 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             </ul>
           </div>
         );
+      }
 
-      case 'stats-block':
+      case 'stats-block': {
         const stats = [
-          { label: 'Attendees', value: Math.floor(Math.random() * 200) + 50 },
-          { label: 'Sessions', value: Math.floor(Math.random() * 10) + 3 },
-          { label: 'Hours', value: Math.floor(Math.random() * 6) + 2 },
+          { label: 'Attendees', value: sample.attendees },
+          { label: 'Sessions', value: sample.sessions },
+          { label: 'Hours', value: sample.hours },
           { label: 'Photos', value: photos.length },
         ];
         return (
@@ -420,6 +433,7 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
             </div>
           </div>
         );
+      }
 
       case 'event-details':
         return (

@@ -26,7 +26,7 @@ export type StatusCallback = (message: string) => void;
  * html2canvas cannot read the oklch() colors Tailwind v4 emits, so rewrite
  * them as rgba on the cloned nodes before it parses them.
  */
-function useRgbColors(root: HTMLElement): void {
+function convertColorsToRgb(root: HTMLElement): void {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
   const toRgba = (color: string) => {
     ctx.clearRect(0, 0, 1, 1);
@@ -68,7 +68,7 @@ async function captureToCanvas(
         clone.style.maxHeight = 'none';
         clone.style.overflow = 'visible';
         clone.style.boxShadow = 'none';
-        useRgbColors(clone);
+        convertColorsToRgb(clone);
       },
     });
   } catch (error) {
