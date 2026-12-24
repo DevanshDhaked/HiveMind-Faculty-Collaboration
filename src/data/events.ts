@@ -52,7 +52,6 @@ export interface MediaLinks {
   // Set 4: Raw and cleaned text notes for archival workflow
   rawTextNotes?: string[];      // List of long paragraphs (relevant + irrelevant)
   cleanedTextNotes?: string[];  // After "clean" step - only relevant content
-  summary20Lines?: string;      // Generated summary (~20 lines) after summary step
 }
 
 // Set 2: Archival information for ended events
@@ -448,7 +447,6 @@ export const initialEvents: Event[] = [
       ],
       // These will be populated after cleaning (initially empty)
       cleanedTextNotes: [],
-      summary20Lines: '',
     },
     archival: {
       uploadWindowExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now

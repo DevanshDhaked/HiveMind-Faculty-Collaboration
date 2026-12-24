@@ -8,7 +8,7 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
-import { initialEvents as mockEvents, type Event, type EventStatus, type EventGroupMedia, type FacultyAttendance, type ArchivalInfo } from '../data/events';
+import { initialEvents as mockEvents, type Event, type EventStatus, type MediaLinks, type FacultyAttendance, type ArchivalInfo } from '../data/events';
 
 interface EventContextType {
   events: Event[];
@@ -19,7 +19,7 @@ interface EventContextType {
   publishEvent: (eventId: string) => void;
   endEvent: (eventId: string) => void;
   // Set 3: Content and attendance
-  updateEventMedia: (eventId: string, media: EventGroupMedia) => void;
+  updateEventMedia: (eventId: string, media: Partial<MediaLinks>) => void;
   updateFacultyAttendance: (eventId: string, attendance: FacultyAttendance) => void;
   // Archiver actions
   updateArchivalInfo: (eventId: string, archival: Partial<ArchivalInfo>) => void;
@@ -91,17 +91,17 @@ export const EventProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ));
   }, []);
 
-  // Update event media (Set 3)
-  const updateEventMedia = useCallback((eventId: string, media: EventGroupMedia) => {
+  // Merge changes into an event's media links (Event Group and Archiver)
+  const updateEventMedia = useCallback((eventId: string, media: Partial<MediaLinks>) => {
     setEvents(prev => prev.map(e => 
       e.id === eventId
         ? { 
             ...e, 
             mediaLinks: {
+              photos: [],
+              videos: [],
               ...e.mediaLinks,
-              photos: e.mediaLinks?.photos || [],
-              videos: e.mediaLinks?.videos || [],
-              eventGroup: media,
+              ...media,
             },
             lastUpdated: new Date().toISOString().split('T')[0]
           }

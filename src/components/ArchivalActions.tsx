@@ -9,34 +9,29 @@
  */
 
 import React, { useState } from 'react';
-import type { Event, ArchivalInfo } from '../data/events';
+import type { Event, ArchivalInfo, MediaLinks } from '../data/events';
 import type { Faculty } from '../data/faculty';
 import NewsletterDraftModal from './NewsletterDraftModal';
 
 interface ArchivalActionsProps {
   event: Event;
-  onUpdateArchival: (archival: ArchivalInfo) => void;
+  onUpdateArchival: (archival: Partial<ArchivalInfo>) => void;
+  onUpdateMedia: (media: Partial<MediaLinks>) => void;
   onFinalize: () => void;
   faculty?: Faculty[];  // Set 5: For newsletter generation
 }
 
-type ArchivalStep = 'upload' | 'cleaning' | 'cleaned' | 'validating' | 'validated' | 'generating' | 'generated' | 'finalizing' | 'finalized';
+// First sentence of a note, not fooled by titles such as "Dr. Sharma"
+const firstSentence = (note: string) =>
+  note.split(/(?<!\b(?:Dr|Mr|Mrs|Ms|Prof))[.!?](?:\s|$)/)[0];
 
 const ArchivalActions: React.FC<ArchivalActionsProps> = ({
   event,
   onUpdateArchival,
+  onUpdateMedia,
   onFinalize,
   faculty = [],  // Set 5: Default to empty array
 }) => {
-  const [currentStep, setCurrentStep] = useState<ArchivalStep>(() => {
-    // Determine initial step based on archival state
-    if (event.status === 'archived') return 'finalized';
-    if (event.archival?.summary) return 'generated';
-    if (event.archival?.validated) return 'validated';
-    if (event.archival?.cleaned) return 'cleaned';
-    return 'upload';
-  });
-  
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState('');
   const [showToast, setShowToast] = useState(false);
@@ -49,7 +44,6 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
   const [cleanedContent, setCleanedContent] = useState<{
     removedCount: number;
     keptCount: number;
-    cleanedNotes: string[];
   } | null>(null);
 
   const showNotification = (message: string) => {
@@ -61,7 +55,6 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
   // Set 4: Enhanced cleaning that processes rawTextNotes
   const handleCleanContent = async () => {
     setIsProcessing(true);
-    setCurrentStep('cleaning');
     setProcessingMessage('Analyzing content with AI… please wait');
     
     // Simulate AI processing step 1
@@ -96,22 +89,19 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
     setCleanedContent({
       removedCount,
       keptCount: cleanedNotes.length,
-      cleanedNotes
     });
     
     setProcessingMessage('');
     setIsProcessing(false);
-    setCurrentStep('cleaned');
     
     // Update archival with cleaned content
     onUpdateArchival({
-      ...event.archival,
       cleaned: true,
     });
     
     // Also update media links with cleaned notes
-    if (event.mediaLinks && cleanedNotes.length > 0) {
-      event.mediaLinks.cleanedTextNotes = cleanedNotes;
+    if (cleanedNotes.length > 0) {
+      onUpdateMedia({ cleanedTextNotes: cleanedNotes });
     }
     
     showNotification(`Cleanup complete. ${removedCount} irrelevant items removed.`);
@@ -119,7 +109,6 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
 
   const handleValidateContent = async () => {
     setIsProcessing(true);
-    setCurrentStep('validating');
     setProcessingMessage('Validating content…');
     
     // Simulate validation (1-2 seconds)
@@ -127,10 +116,8 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
     
     setProcessingMessage('');
     setIsProcessing(false);
-    setCurrentStep('validated');
     
     onUpdateArchival({
-      ...event.archival,
       cleaned: true,
       validated: true,
     });
@@ -140,7 +127,6 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
 
   const handleGenerateSummary = async () => {
     setIsProcessing(true);
-    setCurrentStep('generating');
     setProcessingMessage('Analyzing event content…');
     
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -150,9 +136,9 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
     await new Promise(resolve => setTimeout(resolve, 2000));
     
     // Set 4: Generate a more detailed summary using cleaned notes if available
-    const cleanedNotes = event.mediaLinks?.cleanedTextNotes || cleanedContent?.cleanedNotes || [];
-    const photoCount = event.mediaLinks?.photos?.length || 0;
-    const videoCount = event.mediaLinks?.videos?.length || 0;
+    const cleanedNotes = event.mediaLinks?.cleanedTextNotes || [];
+    const photoCount = (event.mediaLinks?.photos?.length || 0) + (event.mediaLinks?.eventGroup?.photos?.length || 0);
+    const videoCount = (event.mediaLinks?.videos?.length || 0) + (event.mediaLinks?.eventGroup?.videos?.length || 0);
     
     let summary: string;
     
@@ -160,8 +146,8 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
       // Create summary from cleaned notes (mock AI summarization)
       const keyPoints = cleanedNotes.slice(0, 3).map(note => {
         // Extract first sentence or first 100 chars
-        const firstSentence = note.split('.')[0];
-        return firstSentence.length > 100 ? firstSentence.substring(0, 100) + '...' : firstSentence;
+        const sentence = firstSentence(note);
+        return sentence.length > 100 ? sentence.substring(0, 100) + '...' : sentence;
       });
       
       summary = `${event.title} was a highly successful ${event.type.toLowerCase()} organized by ${event.club} at ${event.venue || 'the campus'}.\n\n` +
@@ -179,26 +165,18 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
     
     setProcessingMessage('');
     setIsProcessing(false);
-    setCurrentStep('generated');
     
     onUpdateArchival({
-      ...event.archival,
       cleaned: true,
       validated: true,
       summary: summary,
     });
-    
-    // Store summary in mediaLinks for Set 4
-    if (event.mediaLinks) {
-      event.mediaLinks.summary20Lines = summary;
-    }
     
     showNotification('Summary generated successfully.');
   };
 
   const handleFinalizeArchive = async () => {
     setIsProcessing(true);
-    setCurrentStep('finalizing');
     setProcessingMessage('Finalizing and publishing archive…');
     
     // Simulate finalization (2 seconds)
@@ -206,7 +184,6 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
     
     setProcessingMessage('');
     setIsProcessing(false);
-    setCurrentStep('finalized');
     
     onFinalize();
     
@@ -214,10 +191,10 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
   };
 
   // Check if steps are completed
-  const isCleaned = event.archival?.cleaned || currentStep === 'cleaned' || ['validated', 'generated', 'finalized'].includes(currentStep);
-  const isValidated = event.archival?.validated || currentStep === 'validated' || ['generated', 'finalized'].includes(currentStep);
-  const hasGeneratedSummary = !!event.archival?.summary || currentStep === 'generated' || currentStep === 'finalized';
-  const isFinalized = event.status === 'archived' || currentStep === 'finalized';
+  const isFinalized = event.status === 'archived';
+  const hasGeneratedSummary = isFinalized || !!event.archival?.summary;
+  const isValidated = hasGeneratedSummary || !!event.archival?.validated;
+  const isCleaned = isValidated || !!event.archival?.cleaned;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -375,7 +352,7 @@ const ArchivalActions: React.FC<ArchivalActionsProps> = ({
           {event.archival?.summary && (
             <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
               <h5 className="text-xs font-medium text-gray-500 uppercase mb-2">Generated Summary</h5>
-              <p className="text-sm text-gray-700">{event.archival.summary}</p>
+              <p className="text-sm text-gray-700 whitespace-pre-line">{event.archival.summary}</p>
             </div>
           )}
         </div>

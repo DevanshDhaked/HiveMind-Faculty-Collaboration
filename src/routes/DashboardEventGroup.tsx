@@ -68,7 +68,7 @@ const DashboardEventGroup: React.FC = () => {
 
   // Set 3: Handle content capture updates
   const handleMediaChange = (eventId: string, media: EventGroupMedia) => {
-    updateEventMedia(eventId, media);
+    updateEventMedia(eventId, { eventGroup: media });
     // Update managingEvent as well for UI sync
     if (managingEvent && managingEvent.id === eventId) {
       setManagingEvent(prev => prev ? {

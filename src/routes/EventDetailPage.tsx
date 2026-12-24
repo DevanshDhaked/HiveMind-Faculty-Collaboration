@@ -235,7 +235,7 @@ const EventDetailPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Event Summary</h3>
-                <p className="text-gray-700 leading-relaxed">{event.archival.summary}</p>
+                <p className="text-gray-700 leading-relaxed whitespace-pre-line">{event.archival.summary}</p>
                 {event.archival.finalizedAt && (
                   <p className="text-sm text-gray-500 mt-3">
                     Archived on {new Date(event.archival.finalizedAt).toLocaleDateString('en-IN', {

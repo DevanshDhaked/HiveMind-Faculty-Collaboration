@@ -8,38 +8,35 @@
  * - Archival workflow actions (clean, validate, generate summary, finalize)
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useEvents } from '../context/EventContext';
-import { generateUploadLink, type Event, type ArchivalInfo } from '../data/events';
+import { generateUploadLink, isUploadWindowExpired } from '../data/events';
 import { facultyMembers } from '../data/faculty';
 import UploadWindowControls from '../components/UploadWindowControls';
 import ArchivalActions from '../components/ArchivalActions';
 
+type ArchiverMediaType = 'photos' | 'videos' | 'documents';
+
+const mediaNames: Record<ArchiverMediaType, string> = {
+  photos: 'Photo',
+  videos: 'Video',
+  documents: 'Document',
+};
+
 const ArchiverEventPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
-  const { getEventById } = useEvents();
-  
-  // Get event from context
-  const originalEvent = useMemo(() => {
-    return eventId ? getEventById(eventId) : undefined;
-  }, [eventId, getEventById]);
+  const { getEventById, updateEventMedia, updateArchivalInfo, archiveEvent } = useEvents();
+  const event = eventId ? getEventById(eventId) : undefined;
 
-  // Local state for event modifications
-  const [event, setEvent] = useState<Event | undefined>(originalEvent);
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [newDocUrl, setNewDocUrl] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  useEffect(() => {
-    if (originalEvent) {
-      setEvent({ ...originalEvent });
-    }
-  }, [originalEvent]);
-
-  if (!event) {
+  // Only ended (or already archived) events can be worked on here
+  if (!event || (event.status !== 'ended' && event.status !== 'archived')) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-12">
@@ -64,147 +61,32 @@ const ArchiverEventPage: React.FC = () => {
 
   const uploadLink = generateUploadLink(event.id, event.title);
 
-  // Check if upload window is expired
-  const isUploadExpired = () => {
-    if (!event.archival?.uploadWindowExpiresAt) return false;
-    return new Date(event.archival.uploadWindowExpiresAt) < new Date();
-  };
+  const uploadExpired = isUploadWindowExpired(event);
 
   // Handle setting upload expiration
   const handleSetExpiration = (expiresAt: string) => {
-    setEvent({
-      ...event,
-      archival: {
-        ...event.archival,
-        uploadWindowExpiresAt: expiresAt,
-        isUploadWindowExpired: new Date(expiresAt) < new Date(),
-      },
+    updateArchivalInfo(event.id, {
+      uploadWindowExpiresAt: expiresAt,
+      isUploadWindowExpired: new Date(expiresAt) < new Date(),
     });
     showNotification('Upload window updated successfully.');
   };
 
-  // Handle adding media
-  const handleAddPhoto = () => {
-    if (!newPhotoUrl.trim()) return;
-    if (isUploadExpired()) {
+  // Handle adding and removing media
+  const addMedia = (e: React.FormEvent, type: ArchiverMediaType, url: string, clear: () => void) => {
+    e.preventDefault();
+    if (!url.trim()) return;
+    if (uploadExpired) {
       showNotification('Upload window has expired. Extend the window to add media.');
       return;
     }
-    
-    const updatedPhotos = [...(event.mediaLinks?.photos || []), newPhotoUrl.trim()];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: updatedPhotos,
-        videos: event.mediaLinks?.videos || [],
-        documents: event.mediaLinks?.documents || [],
-      },
-    });
-    setNewPhotoUrl('');
-    showNotification('Photo added successfully.');
+    updateEventMedia(event.id, { [type]: [...(event.mediaLinks?.[type] || []), url.trim()] });
+    clear();
+    showNotification(`${mediaNames[type]} added successfully.`);
   };
 
-  const handleAddVideo = () => {
-    if (!newVideoUrl.trim()) return;
-    if (isUploadExpired()) {
-      showNotification('Upload window has expired. Extend the window to add media.');
-      return;
-    }
-    
-    const updatedVideos = [...(event.mediaLinks?.videos || []), newVideoUrl.trim()];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: event.mediaLinks?.photos || [],
-        videos: updatedVideos,
-        documents: event.mediaLinks?.documents || [],
-      },
-    });
-    setNewVideoUrl('');
-    showNotification('Video added successfully.');
-  };
-
-  const handleAddDocument = () => {
-    if (!newDocUrl.trim()) return;
-    if (isUploadExpired()) {
-      showNotification('Upload window has expired. Extend the window to add media.');
-      return;
-    }
-    
-    const updatedDocs = [...(event.mediaLinks?.documents || []), newDocUrl.trim()];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: event.mediaLinks?.photos || [],
-        videos: event.mediaLinks?.videos || [],
-        documents: updatedDocs,
-      },
-    });
-    setNewDocUrl('');
-    showNotification('Document added successfully.');
-  };
-
-  // Handle removing media
-  const handleRemovePhoto = (index: number) => {
-    const updatedPhotos = event.mediaLinks?.photos?.filter((_, i) => i !== index) || [];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: updatedPhotos,
-        videos: event.mediaLinks?.videos || [],
-        documents: event.mediaLinks?.documents || [],
-      },
-    });
-  };
-
-  const handleRemoveVideo = (index: number) => {
-    const updatedVideos = event.mediaLinks?.videos?.filter((_, i) => i !== index) || [];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: event.mediaLinks?.photos || [],
-        videos: updatedVideos,
-        documents: event.mediaLinks?.documents || [],
-      },
-    });
-  };
-
-  const handleRemoveDocument = (index: number) => {
-    const updatedDocs = event.mediaLinks?.documents?.filter((_, i) => i !== index) || [];
-    setEvent({
-      ...event,
-      mediaLinks: {
-        ...event.mediaLinks,
-        photos: event.mediaLinks?.photos || [],
-        videos: event.mediaLinks?.videos || [],
-        documents: updatedDocs,
-      },
-    });
-  };
-
-  // Handle archival updates
-  const handleUpdateArchival = (archival: ArchivalInfo) => {
-    setEvent({
-      ...event,
-      archival: archival,
-    });
-  };
-
-  // Handle finalize
-  const handleFinalize = () => {
-    setEvent({
-      ...event,
-      status: 'archived',
-      archival: {
-        ...event.archival,
-        finalizedAt: new Date().toISOString(),
-      },
-    });
+  const removeMedia = (type: ArchiverMediaType, index: number) => {
+    updateEventMedia(event.id, { [type]: event.mediaLinks?.[type]?.filter((_, i) => i !== index) || [] });
   };
 
   const formatDateTime = (dateTimeStr: string) => {
@@ -220,7 +102,7 @@ const ArchiverEventPage: React.FC = () => {
     });
   };
 
-  const canAddMedia = !isUploadExpired() && event.status !== 'archived';
+  const canAddMedia = !uploadExpired && event.status !== 'archived';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -348,9 +230,10 @@ const ArchiverEventPage: React.FC = () => {
             <div className="space-y-4">
               {/* Add Photo */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Photo URL</label>
-                <div className="flex gap-2">
+                <label htmlFor="new-photos" className="block text-sm font-medium text-gray-700 mb-2">Photo URL</label>
+                <form className="flex gap-2" onSubmit={(e) => addMedia(e, 'photos', newPhotoUrl, () => setNewPhotoUrl(''))}>
                   <input
+                    id="new-photos"
                     type="url"
                     placeholder="https://example.com/photo.jpg"
                     value={newPhotoUrl}
@@ -359,20 +242,21 @@ const ArchiverEventPage: React.FC = () => {
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
-                    onClick={handleAddPhoto}
+                    type="submit"
                     disabled={!canAddMedia || !newPhotoUrl.trim()}
                     className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
                     Add Photo
                   </button>
-                </div>
+                </form>
               </div>
 
               {/* Add Video */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Video URL</label>
-                <div className="flex gap-2">
+                <label htmlFor="new-videos" className="block text-sm font-medium text-gray-700 mb-2">Video URL</label>
+                <form className="flex gap-2" onSubmit={(e) => addMedia(e, 'videos', newVideoUrl, () => setNewVideoUrl(''))}>
                   <input
+                    id="new-videos"
                     type="url"
                     placeholder="https://youtube.com/watch?v=..."
                     value={newVideoUrl}
@@ -381,20 +265,21 @@ const ArchiverEventPage: React.FC = () => {
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
-                    onClick={handleAddVideo}
+                    type="submit"
                     disabled={!canAddMedia || !newVideoUrl.trim()}
                     className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
                     Add Video
                   </button>
-                </div>
+                </form>
               </div>
 
               {/* Add Document */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Document URL</label>
-                <div className="flex gap-2">
+                <label htmlFor="new-documents" className="block text-sm font-medium text-gray-700 mb-2">Document URL</label>
+                <form className="flex gap-2" onSubmit={(e) => addMedia(e, 'documents', newDocUrl, () => setNewDocUrl(''))}>
                   <input
+                    id="new-documents"
                     type="url"
                     placeholder="https://example.com/document.pdf"
                     value={newDocUrl}
@@ -403,13 +288,13 @@ const ArchiverEventPage: React.FC = () => {
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                   <button
-                    onClick={handleAddDocument}
+                    type="submit"
                     disabled={!canAddMedia || !newDocUrl.trim()}
                     className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                   >
                     Add Document
                   </button>
-                </div>
+                </form>
               </div>
             </div>
           </div>
@@ -432,7 +317,7 @@ const ArchiverEventPage: React.FC = () => {
                       />
                       {canAddMedia && (
                         <button
-                          onClick={() => handleRemovePhoto(index)}
+                          onClick={() => removeMedia('photos', index)}
                           className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                         >
                           ×
@@ -459,7 +344,7 @@ const ArchiverEventPage: React.FC = () => {
                       </a>
                       {canAddMedia && (
                         <button
-                          onClick={() => handleRemoveVideo(index)}
+                          onClick={() => removeMedia('videos', index)}
                           className="text-red-500 hover:text-red-700"
                         >
                           ×
@@ -486,7 +371,7 @@ const ArchiverEventPage: React.FC = () => {
                       </a>
                       {canAddMedia && (
                         <button
-                          onClick={() => handleRemoveDocument(index)}
+                          onClick={() => removeMedia('documents', index)}
                           className="text-red-500 hover:text-red-700"
                         >
                           ×
@@ -608,9 +493,11 @@ const ArchiverEventPage: React.FC = () => {
 
           {/* Archival Actions */}
           <ArchivalActions
+            key={event.id}
             event={event}
-            onUpdateArchival={handleUpdateArchival}
-            onFinalize={handleFinalize}
+            onUpdateArchival={(archival) => updateArchivalInfo(event.id, archival)}
+            onUpdateMedia={(media) => updateEventMedia(event.id, media)}
+            onFinalize={() => archiveEvent(event.id)}
             faculty={facultyMembers}
           />
         </div>
