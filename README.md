@@ -73,9 +73,3 @@ src/
   data/         Sample data and types
   utils/        Event Book builder and download helpers
 ```
-
-## Credits
-
-Team project by TinkerLabs, IIIT Hyderabad. Originally built with [Drool3008](https://github.com/Drool3008) at github.com/Drool3008/Design-Thinking-.
-
-Academic project for the Design Thinking course, Design Thinking TinkerLabs - 2025.
