@@ -86,7 +86,7 @@ const LandingPage: React.FC = () => {
               </a>
               <Link
                 to="/login"
-                className="px-8 py-3 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-400 transition-colors border border-blue-400"
+                className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-500 transition-colors border border-blue-400"
               >
                 Login to Dashboard
               </Link>
@@ -111,7 +111,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Main Content */}
-      <div id="events" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div id="events" className="scroll-mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Search and Filter Bar - Set 1: Club, Date, Type */}
         <FilterBar
           searchQuery={searchQuery}
@@ -129,7 +129,7 @@ const LandingPage: React.FC = () => {
           <section className="mb-12">
             <SectionHeading
               title="Search Results"
-              subtitle={`${filteredEvents.length} events found`}
+              subtitle={`${filteredEvents.length} ${filteredEvents.length === 1 ? 'event' : 'events'} found`}
             />
             {filteredEvents.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -176,7 +176,7 @@ const LandingPage: React.FC = () => {
                 <section key={type} className="mb-12">
                   <SectionHeading
                     title={type}
-                    subtitle={`${eventsByType[type].length} events`}
+                    subtitle={`${eventsByType[type].length} ${eventsByType[type].length === 1 ? 'event' : 'events'}`}
                   />
                   <div className="relative">
                     <div className="flex overflow-x-auto scrollbar-hide space-x-4 pb-4 -mx-4 px-4">

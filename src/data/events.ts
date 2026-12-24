@@ -527,7 +527,7 @@ export const filterEvents = (
     // Date range filter
     if (filters.dateFrom) {
       const eventDate = new Date(event.dateTime);
-      const fromDate = new Date(filters.dateFrom);
+      const fromDate = new Date(`${filters.dateFrom}T00:00`); // local midnight
       if (eventDate < fromDate) return false;
     }
     if (filters.dateTo) {

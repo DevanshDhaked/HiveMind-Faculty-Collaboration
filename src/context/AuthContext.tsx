@@ -51,7 +51,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Initialize from localStorage if available (persistence across page reloads)
   const [role, setRole] = useState<UserRole>(() => {
     const savedRole = localStorage.getItem('userRole');
-    return (savedRole as UserRole) || null;
+    return savedRole && Object.keys(roleDashboardPaths).includes(savedRole) ? (savedRole as UserRole) : null;
   });
 
   const isAuthenticated = role !== null;

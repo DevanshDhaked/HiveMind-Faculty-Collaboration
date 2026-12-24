@@ -49,6 +49,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
             </svg>
             <input
               type="text"
+              aria-label="Search events"
               placeholder="Search events by name, description..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
@@ -61,6 +62,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
         <div className="flex flex-wrap gap-3">
           {/* Club Filter */}
           <select
+            aria-label="Club"
             value={selectedClub}
             onChange={(e) => onClubChange(e.target.value)}
             className="px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
@@ -75,6 +77,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
 
           {/* Event Type Filter */}
           <select
+            aria-label="Event type"
             value={selectedType}
             onChange={(e) => onTypeChange(e.target.value)}
             className="px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
@@ -90,6 +93,8 @@ const FilterBar: React.FC<FilterBarProps> = ({
           {/* Date Filter */}
           <input
             type="date"
+            aria-label="From date"
+            title="From date"
             value={selectedDate}
             onChange={(e) => onDateChange(e.target.value)}
             className="px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"

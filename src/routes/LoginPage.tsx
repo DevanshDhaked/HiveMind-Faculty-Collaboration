@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth, roleDisplayNames, roleDashboardPaths, type UserRole } from '../context/AuthContext';
 
 const LoginPage: React.FC = () => {
@@ -73,14 +73,14 @@ const LoginPage: React.FC = () => {
         {/* Login Form */}
         <form onSubmit={handleLogin} className="bg-white rounded-2xl shadow-xl p-8">
           {/* Role Selection */}
-          <div className="space-y-3 mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-3">
+          <fieldset className="space-y-3 mb-6">
+            <legend className="block text-sm font-medium text-gray-700 mb-3">
               Select Your Role
-            </label>
+            </legend>
             {roles.map((role) => (
               <label
                 key={role}
-                className={`flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                className={`flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all has-focus-visible:ring-2 has-focus-visible:ring-blue-500 ${
                   selectedRole === role
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
@@ -110,7 +110,7 @@ const LoginPage: React.FC = () => {
                 )}
               </label>
             ))}
-          </div>
+          </fieldset>
 
           {/* Submit Button */}
           <button
@@ -131,9 +131,9 @@ const LoginPage: React.FC = () => {
 
         {/* Back to Home */}
         <div className="text-center mt-6">
-          <a href="/" className="text-blue-600 hover:text-blue-700 font-medium">
+          <Link to="/" className="text-blue-600 hover:text-blue-700 font-medium">
             ← Back to Home
-          </a>
+          </Link>
         </div>
       </div>
     </div>

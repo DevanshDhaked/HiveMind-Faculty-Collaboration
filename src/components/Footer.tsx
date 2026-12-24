@@ -36,7 +36,7 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/" className="hover:text-blue-400 transition-colors">
+                <Link to="/#events" className="hover:text-blue-400 transition-colors">
                   All Events
                 </Link>
               </li>
@@ -61,7 +61,7 @@ const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-400 text-sm">
             © {new Date().getFullYear()} EventHub. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
