@@ -283,7 +283,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
     </div>
     <div class="footer">
       <p style="margin: 0 0 8px;">This newsletter was automatically generated for <strong>${escapeHtml(event.club)}</strong></p>
-      <p style="margin: 0; font-size: 14px; opacity: 0.8;">© ${new Date().getFullYear()} College Events Portal</p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.8;">© ${new Date().getFullYear()} HiveMind</p>
     </div>
 `;
           break;
@@ -309,9 +309,9 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
       subject: `[Newsletter] ${customizations.title} - ${event.club}`,
       bodyHtml,
       recipients: {
-        to: ['college-announcements@university.edu'],
+        to: ['college-announcements@example.edu'],
         cc: attendingFaculty.map((f) => f.email),
-        bcc: ['communications@university.edu'],
+        bcc: ['communications@example.edu'],
       },
       attachments: customizations.selectedPhotos.map((url, i) => ({
         name: `event-photo-${i + 1}.jpg`,

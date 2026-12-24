@@ -176,6 +176,9 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
   // Render markdown-like text with basic formatting
   const renderFormattedText = useCallback((text: string) => {
     const lines = text.split('\n');
+    // **bold** within a line
+    const inline = (s: string) =>
+      s.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
     
     return lines.map((line, index) => {
       // Headers
@@ -217,7 +220,7 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
       if (line.startsWith('- ') || line.startsWith('* ')) {
         return (
           <li key={index} className="ml-4 text-gray-600 list-disc list-inside">
-            {line.slice(2)}
+            {inline(line.slice(2))}
           </li>
         );
       }
@@ -225,10 +228,15 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
       // Numbered lists
       if (/^\d+\.\s/.test(line)) {
         return (
-          <li key={index} className="ml-4 text-gray-600 list-decimal list-inside">
-            {line.replace(/^\d+\.\s/, '')}
+          <li key={index} value={parseInt(line)} className="ml-4 text-gray-600 list-decimal list-inside">
+            {inline(line.replace(/^\d+\.\s/, ''))}
           </li>
         );
+      }
+
+      // Skip separator lines
+      if (line.match(/^[|\-\s]+$/) && line.includes('-')) {
+        return null;
       }
 
       // Table rows (simplified)
@@ -243,16 +251,11 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
           >
             {cells.map((cell, i) => (
               <span key={i} className="text-sm text-gray-600">
-                {cell.trim()}
+                {inline(cell.trim())}
               </span>
             ))}
           </div>
         );
-      }
-
-      // Skip separator lines
-      if (line.match(/^[|\-\s]+$/)) {
-        return null;
       }
 
       // Empty lines
@@ -263,7 +266,7 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
       // Regular paragraph
       return (
         <p key={index} className="text-gray-600 leading-relaxed mb-2">
-          {line}
+          {inline(line)}
         </p>
       );
     });

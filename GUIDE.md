@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide will help you set up the College Event Management Portal on your local machine after cloning from GitHub.
+This guide will help you set up HiveMind on your local machine after cloning from GitHub.
 
 
 
@@ -86,7 +86,7 @@ Open your web browser and go to:
 http://localhost:5173
 ```
 
-You should now see the College Event Management Portal running!
+You should now see HiveMind running!
 
 ---
 
@@ -206,4 +206,4 @@ npm run dev
 # 5. Open browser to http://localhost:5173
 ```
 
-That's it! You're ready to explore the College Event Management Portal. 🎉
+That's it! You're ready to explore HiveMind. 🎉

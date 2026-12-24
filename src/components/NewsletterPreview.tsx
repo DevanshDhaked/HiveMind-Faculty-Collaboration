@@ -541,11 +541,11 @@ const NewsletterPreview: React.FC<NewsletterPreviewProps> = ({
           >
             <p className="opacity-80">{section.content || 'Thank you for reading'}</p>
             <div className="mt-4 flex items-center justify-center gap-4 opacity-60">
-              <span>📧 newsletter@college.edu</span>
-              <span>🌐 college.edu</span>
+              <span>📧 newsletter@example.edu</span>
+              <span>🌐 example.edu</span>
             </div>
             <p className="mt-4 text-xs opacity-50">
-              © {new Date().getFullYear()} College Event Portal. All rights reserved.
+              © {new Date().getFullYear()} HiveMind. All rights reserved.
             </p>
           </div>
         );

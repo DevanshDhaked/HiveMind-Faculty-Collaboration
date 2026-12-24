@@ -1,6 +1,6 @@
-# College Event Management Portal
+# HiveMind
 
-A web portal, shown in the app as **EventHub**, that follows a college event from first draft to final archive. Event groups create events, archivers document them, and faculty read summaries and find colleagues who attended.
+HiveMind is a web portal that follows a college event from first draft to final archive. Event groups create events, archivers document them, and faculty read summaries and find colleagues who attended.
 
 **This is a prototype.** It has no backend, database or real accounts:
 

@@ -7,6 +7,8 @@
  * Drafts are appended when the Archiver clicks "Publish Draft" in NewsletterDraftModal.
  */
 
+import { day, past } from './demoDates';
+
 export interface PublishedDraft {
   id: string;
   eventId: string;
@@ -27,13 +29,13 @@ export interface PublishedDraft {
 const publishedDraftsStore: PublishedDraft[] = [
   // Sample published drafts for demonstration
   {
-    id: 'draft-hackathon-2024',
-    eventId: 'hackathon-2024',
-    eventTitle: 'Hackathon 2024',
+    id: 'draft-hackathon',
+    eventId: '7',
+    eventTitle: 'Hackathon',
     templateId: 'tech-now',
-    title: 'Hackathon 2024: Innovation Unleashed',
-    date: '2024-09-15',
-    club: 'Tech Club',
+    title: 'Hackathon: Innovation Unleashed',
+    date: day(past.hackathon),
+    club: 'Coding Club',
     venue: 'Main Auditorium',
     photos: [
       'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800',
@@ -44,7 +46,7 @@ const publishedDraftsStore: PublishedDraft[] = [
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Hackathon 2024: Innovation Unleashed</title>
+  <title>Hackathon: Innovation Unleashed</title>
   <style>
     body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
     .container { max-width: 800px; margin: 0 auto; background: white; }
@@ -61,7 +63,7 @@ const publishedDraftsStore: PublishedDraft[] = [
 <body>
   <div class="container">
     <div class="header">
-      <h1>Hackathon 2024: Innovation Unleashed</h1>
+      <h1>Hackathon: Innovation Unleashed</h1>
       <p style="margin: 8px 0 0; opacity: 0.9;">Tech Club Newsletter</p>
     </div>
     <div class="content">
@@ -73,21 +75,21 @@ const publishedDraftsStore: PublishedDraft[] = [
       </div>
     </div>
     <div class="footer">
-      <p>IIIT College Newsletter</p>
+      <p>HiveMind Newsletter</p>
     </div>
   </div>
 </body>
 </html>`,
-    publishedAt: '2024-09-20T10:00:00Z',
+    publishedAt: `${day(past.hackathon + 6)}T10:00:00Z`,
   },
   {
     id: 'draft-aiml-workshop',
-    eventId: 'aiml-workshop-2024',
+    eventId: '11',
     eventTitle: 'AI/ML Workshop',
     templateId: 'academic-journal',
     title: 'AI/ML Workshop: Building the Future',
-    date: '2024-10-05',
-    club: 'AI Society',
+    date: day(past.mlWorkshop),
+    club: 'AI/ML Club',
     venue: 'Seminar Hall B',
     photos: [
       'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800',
@@ -127,20 +129,20 @@ const publishedDraftsStore: PublishedDraft[] = [
       </div>
     </div>
     <div class="footer">
-      <p>IIIT College Newsletter</p>
+      <p>HiveMind Newsletter</p>
     </div>
   </div>
 </body>
 </html>`,
-    publishedAt: '2024-10-10T14:30:00Z',
+    publishedAt: `${day(past.mlWorkshop + 6)}T14:30:00Z`,
   },
   {
     id: 'draft-sports-day',
-    eventId: 'sports-day-2024',
-    eventTitle: 'Annual Sports Day 2024',
+    eventId: '8',
+    eventTitle: 'Annual Sports Day',
     templateId: 'photo-story',
-    title: 'Sports Day 2024: Champions Rise',
-    date: '2024-11-12',
+    title: 'Sports Day: Champions Rise',
+    date: day(past.sportsDay),
     club: 'Sports Committee',
     venue: 'College Ground',
     photos: [
@@ -153,7 +155,7 @@ const publishedDraftsStore: PublishedDraft[] = [
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Sports Day 2024: Champions Rise</title>
+  <title>Sports Day: Champions Rise</title>
   <style>
     body { font-family: 'Helvetica Neue', sans-serif; margin: 0; padding: 0; background: #f0f0f0; }
     .container { max-width: 800px; margin: 0 auto; background: white; }
@@ -170,7 +172,7 @@ const publishedDraftsStore: PublishedDraft[] = [
 <body>
   <div class="container">
     <div class="header">
-      <h1>Sports Day 2024</h1>
+      <h1>Sports Day</h1>
       <p style="margin: 12px 0 0; font-size: 18px;">Champions Rise</p>
     </div>
     <div class="content">
@@ -183,20 +185,20 @@ const publishedDraftsStore: PublishedDraft[] = [
       </div>
     </div>
     <div class="footer">
-      <p>IIIT College Newsletter</p>
+      <p>HiveMind Newsletter</p>
     </div>
   </div>
 </body>
 </html>`,
-    publishedAt: '2024-11-15T09:00:00Z',
+    publishedAt: `${day(past.sportsDay + 6)}T09:00:00Z`,
   },
   {
     id: 'draft-cultural-fest',
-    eventId: 'cultural-fest-2024',
-    eventTitle: 'Cultural Fest 2024',
+    eventId: '12',
+    eventTitle: 'Cultural Fest',
     templateId: 'magazine-spread',
     title: 'Cultural Fest: Colors of Tradition',
-    date: '2024-08-20',
+    date: day(past.culturalFest),
     club: 'Cultural Committee',
     venue: 'Open Air Theatre',
     photos: [
@@ -237,20 +239,20 @@ const publishedDraftsStore: PublishedDraft[] = [
       </div>
     </div>
     <div class="footer">
-      <p>IIIT College Newsletter</p>
+      <p>HiveMind Newsletter</p>
     </div>
   </div>
 </body>
 </html>`,
-    publishedAt: '2024-08-25T16:00:00Z',
+    publishedAt: `${day(past.culturalFest + 6)}T16:00:00Z`,
   },
   {
     id: 'draft-photography-walk',
-    eventId: 'photography-walk-2024',
-    eventTitle: 'Photography Walk 2024',
+    eventId: '6',
+    eventTitle: 'Photography Walk',
     templateId: 'photo-story',
     title: 'Photography Walk: Capturing Campus Life',
-    date: '2024-10-28',
+    date: day(past.photoWalk),
     club: 'Photography Club',
     venue: 'Campus Grounds',
     photos: [
@@ -291,12 +293,12 @@ const publishedDraftsStore: PublishedDraft[] = [
       </div>
     </div>
     <div class="footer">
-      <p>IIIT Photography Club</p>
+      <p>Photography Club</p>
     </div>
   </div>
 </body>
 </html>`,
-    publishedAt: '2024-11-02T11:00:00Z',
+    publishedAt: `${day(past.photoWalk + 6)}T11:00:00Z`,
   },
 ];
 

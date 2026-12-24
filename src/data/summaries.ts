@@ -11,6 +11,8 @@
  * 4. Categories: research, lab, eventRecap, mediaHighlights, attendance, studentImpact
  */
 
+import { day, longDay, past } from './demoDates';
+
 // Summary categories available for filtering
 export type SummaryCategory =
   | 'research'
@@ -58,10 +60,10 @@ export const summariesByEvent: Record<string, SummaryEntry[]> = {
     {
       title: 'Research Outcomes Summary',
       category: 'research',
-      text: `# AI Innovation Summit 2024 - Research Summary
+      text: `# AI Innovation Summit - Research Summary
 
 ## Overview
-The AI Innovation Summit 2024 served as a platform for presenting cutting-edge research in artificial intelligence and machine learning. This summary captures the key research outcomes and academic contributions from the event.
+The AI Innovation Summit served as a platform for presenting cutting-edge research in artificial intelligence and machine learning. This summary captures the key research outcomes and academic contributions from the event.
 
 ## Key Research Presentations
 
@@ -101,11 +103,11 @@ The summit facilitated 8 new research collaborations between:
 - Estimated 50+ citations expected from presented work
 
 ## Next Steps
-- Follow-up workshop scheduled for Q1 2025
+- Follow-up workshop being scheduled
 - Research mentorship program launching
 - Collaborative research grants being processed`,
       author: 'Research Committee',
-      generatedAt: '2024-11-22T10:00:00Z',
+      generatedAt: `${day(past.summit + 2)}T10:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400',
         'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=400',
@@ -121,7 +123,7 @@ The summit facilitated 8 new research collaborations between:
     {
       title: 'Laboratory Sessions Summary',
       category: 'lab',
-      text: `# AI Innovation Summit 2024 - Lab Sessions Report
+      text: `# AI Innovation Summit - Lab Sessions Report
 
 ## Overview
 The hands-on laboratory sessions were a highlight of the AI Innovation Summit, providing participants with practical experience in cutting-edge AI technologies.
@@ -187,7 +189,7 @@ Topics Covered:
 - Set up recurring ML lab sessions (monthly)
 - Explore GPU cluster expansion for student access`,
       author: 'Lab Coordinator',
-      generatedAt: '2024-11-22T14:30:00Z',
+      generatedAt: `${day(past.summit + 2)}T14:30:00Z`,
       images: [
         'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400',
       ],
@@ -202,10 +204,10 @@ Topics Covered:
     {
       title: 'Event Recap - Full Summary',
       category: 'eventRecap',
-      text: `# AI Innovation Summit 2024 - Complete Event Recap
+      text: `# AI Innovation Summit - Complete Event Recap
 
 ## Event Overview
-**Date:** November 20, 2024
+**Date:** ${longDay(past.summit)}
 **Venue:** Main Auditorium & Tech Labs
 **Duration:** 9:00 AM - 6:00 PM (Full Day)
 **Total Attendees:** 523
@@ -221,7 +223,7 @@ Topics Covered:
 - **12:30 PM** - Lunch Break
 
 ### Afternoon Session (1:30 PM - 6:00 PM)
-- **1:30 PM** - Panel Discussion: "AI Ethics in 2024"
+- **1:30 PM** - Panel Discussion: "AI Ethics Today"
 - **2:30 PM** - Hands-on Workshops (3 parallel tracks)
 - **4:30 PM** - Student Poster Session
 - **5:30 PM** - Awards Ceremony & Closing
@@ -265,7 +267,7 @@ Topics Covered:
 - Budget: Seek additional sponsors
 - Scope: Include AI startup showcase`,
       author: 'Event Organizing Committee',
-      generatedAt: '2024-11-21T18:00:00Z',
+      generatedAt: `${day(past.summit + 1)}T18:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400',
         'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=400',
@@ -281,7 +283,7 @@ Topics Covered:
     {
       title: 'Media & Photography Highlights',
       category: 'mediaHighlights',
-      text: `# AI Innovation Summit 2024 - Media Highlights
+      text: `# AI Innovation Summit - Media Highlights
 
 ## Photography Summary
 **Total Photos Captured:** 850+
@@ -341,16 +343,16 @@ Topics Covered:
 
 ## Media Assets Location
 All approved media assets are stored in:
-- Google Drive: AI_Summit_2024_Media
-- College Archive Server: /events/2024/ai-summit
+- Google Drive: AI_Summit_Media
+- College Archive Server: /events/ai-summit
 - Social Media Management Tool: Scheduled posts folder
 
 ## Usage Guidelines
-- Credit: "AI Innovation Summit 2024, [College Name]"
+- Credit: "AI Innovation Summit, [College Name]"
 - Release forms collected from all identifiable individuals
 - Industry partner logos usage approved for 1 year`,
       author: 'Media Team',
-      generatedAt: '2024-11-23T09:00:00Z',
+      generatedAt: `${day(past.summit + 3)}T09:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400',
         'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400',
@@ -367,10 +369,10 @@ All approved media assets are stored in:
     {
       title: 'Faculty & Student Attendance Report',
       category: 'attendance',
-      text: `# AI Innovation Summit 2024 - Attendance Report
+      text: `# AI Innovation Summit - Attendance Report
 
 ## Executive Summary
-The AI Innovation Summit 2024 achieved record attendance with 523 participants, exceeding our target of 400 by 31%.
+The AI Innovation Summit achieved record attendance with 523 participants, exceeding our target of 400 by 31%.
 
 ## Detailed Attendance Breakdown
 
@@ -444,7 +446,7 @@ The AI Innovation Summit 2024 achieved record attendance with 523 participants, 
 3. Provide transport for off-campus participants
 4. Send reminder notifications 24h before event`,
       author: 'Registration Desk',
-      generatedAt: '2024-11-21T20:00:00Z',
+      generatedAt: `${day(past.summit + 1)}T20:00:00Z`,
       keyPoints: [
         '523 total attendees (93% attendance rate)',
         '53 faculty members present',
@@ -456,10 +458,10 @@ The AI Innovation Summit 2024 achieved record attendance with 523 participants, 
     {
       title: 'Student Learning Outcomes & Impact',
       category: 'studentImpact',
-      text: `# AI Innovation Summit 2024 - Student Impact Assessment
+      text: `# AI Innovation Summit - Student Impact Assessment
 
 ## Overview
-This report assesses the educational impact and outcomes for students who participated in the AI Innovation Summit 2024.
+This report assesses the educational impact and outcomes for students who participated in the AI Innovation Summit.
 
 ## Learning Outcomes Survey Results
 **Respondents:** 385 students (92% response rate)
@@ -538,7 +540,7 @@ This report assesses the educational impact and outcomes for students who partic
 | Career impact | 10 offers | 17 offers | ✅ Exceeded |
 | Project inspiration | 5 projects | 12 projects | ✅ Exceeded |`,
       author: 'Student Affairs Office',
-      generatedAt: '2024-11-25T11:00:00Z',
+      generatedAt: `${day(past.summit + 5)}T11:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=400',
       ],
@@ -552,12 +554,12 @@ This report assesses the educational impact and outcomes for students who partic
     },
   ],
 
-  // Event 1 - Robotics Workshop (ended/archived)
-  '1': [
+  // Event 13 - Robotics Workshop (archived)
+  '13': [
     {
       title: 'Event Recap Summary',
       category: 'eventRecap',
-      text: `# Robotics Workshop 2024 - Event Recap
+      text: `# Robotics Workshop - Event Recap
 
 ## Overview
 The Robotics Workshop brought together 75 participants for an intensive hands-on session on robot building and programming.
@@ -578,7 +580,7 @@ The Robotics Workshop brought together 75 participants for an intensive hands-on
 - Include advanced robotics track next time
 - Partner with industry for robot kits sponsorship`,
       author: 'Robotics Club',
-      generatedAt: '2024-12-01T10:00:00Z',
+      generatedAt: `${day(past.roboticsWorkshop + 4)}T10:00:00Z`,
       keyPoints: [
         '75 participants attended',
         '8 robots built successfully',
@@ -588,8 +590,8 @@ The Robotics Workshop brought together 75 participants for an intensive hands-on
     },
   ],
 
-  // Event 5 - Web Dev Bootcamp (archived)
-  '5': [
+  // Event 14 - Web Development Bootcamp (archived)
+  '14': [
     {
       title: 'Event Recap Summary',
       category: 'eventRecap',
@@ -616,7 +618,7 @@ A comprehensive bootcamp covering modern web development with React, Node.js, an
 - Personal portfolio sites
 - Todo application with backend`,
       author: 'Coding Club',
-      generatedAt: '2024-11-28T15:00:00Z',
+      generatedAt: `${day(past.webBootcamp + 4)}T15:00:00Z`,
       keyPoints: [
         '45 students completed bootcamp',
         '30 web apps deployed',
@@ -644,7 +646,7 @@ A comprehensive bootcamp covering modern web development with React, Node.js, an
 - Dr. Mehta (Coordinator)
 - Prof. Joshi (Guest Session)`,
       author: 'Event Coordinator',
-      generatedAt: '2024-11-28T16:00:00Z',
+      generatedAt: `${day(past.webBootcamp + 4)}T16:00:00Z`,
       keyPoints: [
         '60 registered, 45 completed',
         '75% completion rate',
@@ -653,15 +655,15 @@ A comprehensive bootcamp covering modern web development with React, Node.js, an
     },
   ],
 
-  // Event ID 6 - Photography Walk 2024 (ARCHIVED event)
+  // Event ID 6 - Photography Walk (ARCHIVED event)
   '6': [
     {
       title: 'Event Recap',
       category: 'eventRecap',
-      text: `# Photography Walk 2024 - Event Recap
+      text: `# Photography Walk - Event Recap
 
 ## Event Overview
-The Photography Walk 2024 was a successful morning event organized by the Photography Club. Participants gathered at 7:00 AM to capture the campus during the magical golden hour.
+The Photography Walk was a successful morning event organized by the Photography Club. Participants gathered at 7:00 AM to capture the campus during the magical golden hour.
 
 ## Key Highlights
 
@@ -693,7 +695,7 @@ The Photography Walk 2024 was a successful morning event organized by the Photog
 "Amazing experience! Learned so much about composition and lighting." - Student Participant
 "The golden hour timing was perfect. Great organization!" - Photography Club Member`,
       author: 'Photography Club',
-      generatedAt: '2024-10-28T12:00:00Z',
+      generatedAt: `${day(past.photoWalk + 4)}T12:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
         'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800',
@@ -708,7 +710,7 @@ The Photography Walk 2024 was a successful morning event organized by the Photog
     {
       title: 'Media Highlights',
       category: 'mediaHighlights',
-      text: `# Photography Walk 2024 - Media Highlights
+      text: `# Photography Walk - Media Highlights
 
 ## Photo Gallery
 The Photography Walk produced stunning visual content showcasing our beautiful campus during golden hour.
@@ -734,7 +736,7 @@ The Photography Walk produced stunning visual content showcasing our beautiful c
 - Local newspaper coverage
 - Photography magazine mention`,
       author: 'Media Team',
-      generatedAt: '2024-10-28T14:00:00Z',
+      generatedAt: `${day(past.photoWalk + 4)}T14:00:00Z`,
       images: [
         'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=800',
         'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800',
@@ -749,7 +751,7 @@ The Photography Walk produced stunning visual content showcasing our beautiful c
     {
       title: 'Attendance Summary',
       category: 'attendance',
-      text: `# Photography Walk 2024 - Attendance Report
+      text: `# Photography Walk - Attendance Report
 
 ## Registration Statistics
 - Total Registrations: 40 students
@@ -784,12 +786,68 @@ The Photography Walk produced stunning visual content showcasing our beautiful c
 - 5 registered students couldn't attend due to early timing
 - Weather concerns for some participants`,
       author: 'Event Coordinator',
-      generatedAt: '2024-10-28T16:00:00Z',
+      generatedAt: `${day(past.photoWalk + 4)}T16:00:00Z`,
       keyPoints: [
         '35 out of 40 attended',
         '87.5% attendance rate',
         '2 faculty mentors',
         'Mix of all experience levels',
+      ],
+    },
+  ],
+
+  // Event 11 - AI/ML Workshop (archived)
+  '11': [
+    {
+      title: 'Event Recap',
+      category: 'eventRecap',
+      text: `# AI/ML Workshop - Event Recap
+
+## Overview
+A hands-on day covering machine learning fundamentals, neural networks and practical applications.
+
+## Key Highlights
+- 60 participants worked in pairs
+- Every pair trained and tested a first model in Python
+- Short talks on choosing data and checking results
+
+## Recommendations
+- Share the setup steps a week earlier
+- Follow up with the longer AI/ML Workshop Series`,
+      author: 'AI/ML Club',
+      generatedAt: `${day(past.mlWorkshop + 4)}T12:00:00Z`,
+      keyPoints: [
+        '60 participants',
+        '30 first models trained',
+        'Follow-up series planned',
+      ],
+    },
+  ],
+
+  // Event 12 - Cultural Fest (archived)
+  '12': [
+    {
+      title: 'Event Recap',
+      category: 'eventRecap',
+      text: `# Cultural Fest - Event Recap
+
+## Overview
+An evening of dance, music and traditional art in the Open Air Theatre.
+
+## Key Highlights
+- 14 performances by student groups
+- Stalls with food and craft from different states
+- A joint closing performance
+
+## Recommendations
+- Add more seating near the stage
+- Start sound checks earlier in the day`,
+      author: 'Cultural Committee',
+      generatedAt: `${day(past.culturalFest + 4)}T12:00:00Z`,
+      keyPoints: [
+        '14 performances',
+        'Food and craft stalls',
+        'Joint closing performance',
       ],
     },
   ],

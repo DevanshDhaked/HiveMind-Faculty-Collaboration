@@ -1,5 +1,5 @@
 /**
- * Mock data for events in the college event management portal.
+ * Mock data for events in HiveMind.
  * Updated for Set 1 + Set 2 + Set 3 + Set 4 workflows.
  * 
  * Event Lifecycle:
@@ -21,6 +21,8 @@
  * - Upload window "Close Now" functionality
  * - Click-to-open faculty flashcards (instead of hover)
  */
+
+import { day, past } from './demoDates';
 
 // Event status for Set 1 workflow
 export type EventStatus = 'draft' | 'upcoming' | 'ended' | 'archived';
@@ -127,24 +129,24 @@ export const initialEvents: Event[] = [
   // UPCOMING EVENTS (published, visible on homepage)
   {
     id: '1',
-    title: 'RoboWars 2025',
+    title: 'RoboWars',
     club: 'Robotics Club',
-    dateTime: '2025-12-15T09:00:00',
+    dateTime: `${day(27)}T09:00:00`,
     type: 'Competition',
     shortDescription: 'Annual robot combat competition featuring teams from across the country.',
-    fullDescription: 'RoboWars 2025 is our flagship annual robot combat competition. Teams will compete in various weight categories, showcasing their engineering prowess. Categories include: Lightweight Bots, Heavyweight Bots, and Autonomous Navigation Challenge. Prizes worth ₹1,00,000 to be won!',
+    fullDescription: 'RoboWars is our flagship annual robot combat competition. Teams will compete in various weight categories, showcasing their engineering prowess. Categories include: Lightweight Bots, Heavyweight Bots, and Autonomous Navigation Challenge. Prizes worth ₹1,00,000 to be won!',
     status: 'upcoming',
-    registrationUrl: 'https://forms.example.com/robowars2025',
+    registrationUrl: 'https://forms.example.com/robowars',
     eventGroupId: 'eg-robotics',
     imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
     venue: 'Main Ground & Tech Block',
-    lastUpdated: '2025-11-25',
+    lastUpdated: day(-5),
   },
   {
     id: '2',
     title: 'AI/ML Workshop Series',
     club: 'AI/ML Club',
-    dateTime: '2025-12-05T10:00:00',
+    dateTime: `${day(6)}T10:00:00`,
     type: 'Workshop',
     shortDescription: 'Hands-on workshop covering ML fundamentals, neural networks, and practical applications.',
     fullDescription: 'A comprehensive 3-day workshop series covering: Day 1 - Python for ML & Data Preprocessing, Day 2 - Neural Networks & Deep Learning basics, Day 3 - Hands-on project building a real ML model. Prerequisites: Basic Python knowledge. Laptops required.',
@@ -153,28 +155,28 @@ export const initialEvents: Event[] = [
     eventGroupId: 'eg-aiml',
     imageUrl: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400&h=250&fit=crop',
     venue: 'Computer Lab 3',
-    lastUpdated: '2025-11-20',
+    lastUpdated: day(-9),
   },
   {
     id: '3',
-    title: 'Code Sprint 2025',
+    title: 'Code Sprint',
     club: 'Coding Club',
-    dateTime: '2025-12-10T14:00:00',
+    dateTime: `${day(18)}T14:00:00`,
     type: 'Hackathon',
     shortDescription: '24-hour coding marathon with exciting problem statements and amazing prizes.',
     fullDescription: 'Code Sprint is our annual hackathon bringing together the brightest minds. This year\'s themes: Sustainable Tech, Healthcare Innovation, and EdTech Solutions. Form teams of 2-4 members. Mentorship from industry professionals throughout the event.',
     status: 'upcoming',
-    registrationUrl: 'https://forms.example.com/codesprint2025',
+    registrationUrl: 'https://forms.example.com/codesprint',
     eventGroupId: 'eg-coding',
     imageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=250&fit=crop',
     venue: 'Innovation Hub',
-    lastUpdated: '2025-11-22',
+    lastUpdated: day(-6),
   },
   {
     id: '4',
     title: 'Cultural Night - Resonance',
     club: 'Cultural Committee',
-    dateTime: '2025-12-20T18:00:00',
+    dateTime: `${day(36)}T18:00:00`,
     type: 'Cultural Event',
     shortDescription: 'An evening of music, dance, and theatrical performances.',
     fullDescription: 'Resonance brings together the finest talent from across campus. Performances include: Classical dance, Western band performances, Stand-up comedy, Theatrical drama, and a surprise celebrity performance. Open to all!',
@@ -182,13 +184,13 @@ export const initialEvents: Event[] = [
     eventGroupId: 'eg-cultural',
     imageUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=250&fit=crop',
     venue: 'Open Air Theatre',
-    lastUpdated: '2025-11-28',
+    lastUpdated: day(-3),
   },
   {
     id: '5',
     title: 'Tech Talk: Future of Web Development',
     club: 'Coding Club',
-    dateTime: '2025-12-08T15:00:00',
+    dateTime: `${day(11)}T15:00:00`,
     type: 'Talk',
     shortDescription: 'Industry expert shares insights on emerging web technologies and career paths.',
     fullDescription: 'Join us for an insightful session with Mr. Arun Sharma, Senior Engineer at Google, as he discusses: Modern JavaScript frameworks, Web3 and decentralized apps, Career opportunities in web development, and Q&A session.',
@@ -197,15 +199,75 @@ export const initialEvents: Event[] = [
     eventGroupId: 'eg-coding',
     imageUrl: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&h=250&fit=crop',
     venue: 'Seminar Hall A',
-    lastUpdated: '2025-11-18',
+    lastUpdated: day(-10),
+  },
+  {
+    id: '15',
+    title: 'Open Mic & Poetry Evening',
+    club: 'Literary Club',
+    dateTime: `${day(9)}T17:30:00`,
+    type: 'Meetup',
+    shortDescription: 'Poems, stories and songs from students, in any language.',
+    fullDescription: 'An informal evening for students to read, recite or sing their own work. Slots are five minutes each and first-timers are welcome. Sign up in advance to perform, or just come and listen.',
+    status: 'upcoming',
+    registrationUrl: 'https://forms.example.com/event-15',
+    eventGroupId: 'eg-literary',
+    imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=250&fit=crop',
+    venue: 'Library Courtyard',
+    lastUpdated: day(-2),
+  },
+  {
+    id: '16',
+    title: 'Startup Pitch Day',
+    club: 'Entrepreneurship Cell',
+    dateTime: `${day(22)}T11:00:00`,
+    type: 'Competition',
+    shortDescription: 'Student teams pitch their ideas to a panel in five minutes.',
+    fullDescription: 'Teams of up to four present a problem, their solution and a simple plan, followed by questions from the panel. A practice session with mentors is held the day before.',
+    status: 'upcoming',
+    registrationUrl: 'https://forms.example.com/event-16',
+    eventGroupId: 'eg-ecell',
+    imageUrl: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&h=250&fit=crop',
+    venue: 'Innovation Hub',
+    lastUpdated: day(-2),
+  },
+  {
+    id: '17',
+    title: 'Intro to PCB Design',
+    club: 'IEEE Student Branch',
+    dateTime: `${day(45)}T10:00:00`,
+    type: 'Training',
+    shortDescription: 'Design your first circuit board, from schematic to layout.',
+    fullDescription: 'A one-day beginner session on drawing a schematic, placing components and routing a two-layer board. Bring a laptop; free design software will be installed at the start.',
+    status: 'upcoming',
+    registrationUrl: 'https://forms.example.com/event-17',
+    eventGroupId: 'eg-ieee',
+    imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=250&fit=crop',
+    venue: 'Electronics Lab 2',
+    lastUpdated: day(-2),
+  },
+  {
+    id: '18',
+    title: 'Battle of the Bands',
+    club: 'Music Club',
+    dateTime: `${day(60)}T18:00:00`,
+    type: 'Festival',
+    shortDescription: 'Campus bands compete for the title over one loud evening.',
+    fullDescription: 'Eight bands play fifteen-minute sets, judged on musicianship, originality and stage presence. The audience picks its own favourite by vote.',
+    status: 'upcoming',
+    registrationUrl: 'https://forms.example.com/event-18',
+    eventGroupId: 'eg-music',
+    imageUrl: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=400&h=250&fit=crop',
+    venue: 'Open Air Theatre',
+    lastUpdated: day(-2),
   },
 
   // ENDED EVENTS (past events with gallery)
   {
     id: '6',
-    title: 'Photography Walk 2024',
+    title: 'Photography Walk',
     club: 'Photography Club',
-    dateTime: '2024-10-15T07:00:00',
+    dateTime: `${day(past.photoWalk)}T07:00:00`,
     type: 'Workshop',
     shortDescription: 'Morning photography walk capturing campus beauty.',
     fullDescription: 'A serene morning walk around campus capturing the golden hour. Participants learned about composition, lighting, and storytelling through photos.',
@@ -235,12 +297,12 @@ export const initialEvents: Event[] = [
       },
     },
     archival: {
-      uploadWindowExpiresAt: '2024-10-25T23:59:59',
+      uploadWindowExpiresAt: `${day(past.photoWalk + 3)}T23:59:59`,
       isUploadWindowExpired: true,
       cleaned: true,
       validated: true,
-      summary: 'The Photography Walk 2024 was a successful morning event where 35 participants explored the campus during golden hour. Key highlights included a photography basics workshop, hands-on guidance on composition and lighting, and a community photo review session. The event captured beautiful moments of campus life and nature.',
-      finalizedAt: '2024-10-28',
+      summary: 'The Photography Walk was a successful morning event where 35 participants explored the campus during golden hour. Key highlights included a photography basics workshop, hands-on guidance on composition and lighting, and a community photo review session. The event captured beautiful moments of campus life and nature.',
+      finalizedAt: day(past.photoWalk + 5),
     },
     // Set 3: Faculty attendance
     facultyAttendance: {
@@ -248,16 +310,16 @@ export const initialEvents: Event[] = [
       'fac-003': true,
       'fac-005': false,
     },
-    lastUpdated: '2024-10-28',
+    lastUpdated: day(past.photoWalk + 5),
   },
   {
     id: '7',
-    title: 'Hackathon 2024',
+    title: 'Hackathon',
     club: 'Coding Club',
-    dateTime: '2024-09-20T09:00:00',
+    dateTime: `${day(past.hackathon)}T09:00:00`,
     type: 'Hackathon',
     shortDescription: '24-hour coding marathon that brought together brilliant minds.',
-    fullDescription: 'Hackathon 2024 was a massive success with 50+ teams participating. Winning projects included an AI-powered accessibility tool and a sustainable farming app.',
+    fullDescription: 'Hackathon was a massive success with 50+ teams participating. Winning projects included an AI-powered accessibility tool and a sustainable farming app.',
     status: 'ended',
     eventGroupId: 'eg-coding',
     imageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=250&fit=crop',
@@ -282,7 +344,7 @@ export const initialEvents: Event[] = [
       },
     },
     archival: {
-      uploadWindowExpiresAt: '2025-12-15T23:59:59',
+      uploadWindowExpiresAt: `${day(2)}T23:59:59`,
       isUploadWindowExpired: false,
       cleaned: false,
       validated: false,
@@ -294,13 +356,13 @@ export const initialEvents: Event[] = [
       'fac-001': false,
       'fac-006': true,
     },
-    lastUpdated: '2024-09-25',
+    lastUpdated: day(past.hackathon + 2),
   },
   {
     id: '8',
-    title: 'Annual Sports Day 2024',
+    title: 'Annual Sports Day',
     club: 'Sports Committee',
-    dateTime: '2024-11-10T08:00:00',
+    dateTime: `${day(past.sportsDay)}T08:00:00`,
     type: 'Sports Event',
     shortDescription: 'A day of athletic competitions and team sports.',
     fullDescription: 'Annual Sports Day featured track and field events, team sports like football and cricket, and culminated in a prize distribution ceremony.',
@@ -314,7 +376,141 @@ export const initialEvents: Event[] = [
       ],
       videos: [],
     },
-    lastUpdated: '2024-11-15',
+    lastUpdated: day(past.sportsDay + 3),
+  },
+  {
+    id: '11',
+    title: 'AI/ML Workshop',
+    club: 'AI/ML Club',
+    dateTime: `${day(past.mlWorkshop)}T10:00:00`,
+    type: 'Workshop',
+    shortDescription: 'A hands-on introduction to machine learning.',
+    fullDescription: 'Participants learned the basics of machine learning and neural networks, then built and tested their first models in Python.',
+    status: 'archived',
+    eventGroupId: 'eg-aiml',
+    imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
+    venue: 'Seminar Hall B',
+    mediaLinks: {
+      photos: [
+        'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800',
+        'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800',
+      ],
+      videos: [],
+    },
+    archival: {
+      uploadWindowExpiresAt: `${day(past.mlWorkshop + 7)}T23:59:59`,
+      isUploadWindowExpired: true,
+      cleaned: true,
+      validated: true,
+      summary: 'A hands-on workshop covering machine learning fundamentals, neural networks and practical applications. Participants built their first models using Python and TensorFlow.',
+      finalizedAt: day(past.mlWorkshop + 9),
+    },
+    facultyAttendance: {
+      'fac-001': true,
+      'fac-002': true,
+      'fac-007': false,
+    },
+    lastUpdated: day(past.mlWorkshop + 9),
+  },
+  {
+    id: '12',
+    title: 'Cultural Fest',
+    club: 'Cultural Committee',
+    dateTime: `${day(past.culturalFest)}T16:00:00`,
+    type: 'Festival',
+    shortDescription: 'Dance, music and traditional art from across the country.',
+    fullDescription: 'Students shared their heritage through dance, music, food and art, ending with a joint performance on the main stage.',
+    status: 'archived',
+    eventGroupId: 'eg-cultural',
+    imageUrl: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=400&h=250&fit=crop',
+    venue: 'Open Air Theatre',
+    mediaLinks: {
+      photos: [
+        'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800',
+        'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800',
+      ],
+      videos: [],
+    },
+    archival: {
+      uploadWindowExpiresAt: `${day(past.culturalFest + 7)}T23:59:59`,
+      isUploadWindowExpired: true,
+      cleaned: true,
+      validated: true,
+      summary: 'A vibrant celebration of diverse cultures featuring dance performances, music and traditional art, with students from across the country showcasing their heritage.',
+      finalizedAt: day(past.culturalFest + 9),
+    },
+    facultyAttendance: {
+      'fac-003': true,
+      'fac-005': true,
+    },
+    lastUpdated: day(past.culturalFest + 9),
+  },
+  {
+    id: '13',
+    title: 'Robotics Workshop',
+    club: 'Robotics Club',
+    dateTime: `${day(past.roboticsWorkshop)}T09:30:00`,
+    type: 'Workshop',
+    shortDescription: 'Build and program a line-following robot in a day.',
+    fullDescription: 'An intensive session on robot building with Arduino and Raspberry Pi, ending in a line-following competition.',
+    status: 'archived',
+    eventGroupId: 'eg-robotics',
+    imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
+    venue: 'Tech Block',
+    mediaLinks: {
+      photos: [
+        'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800',
+        'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800',
+      ],
+      videos: [],
+    },
+    archival: {
+      uploadWindowExpiresAt: `${day(past.roboticsWorkshop + 7)}T23:59:59`,
+      isUploadWindowExpired: true,
+      cleaned: true,
+      validated: true,
+      summary: '75 participants built 8 working robots using Arduino and Raspberry Pi, and raced them in a line-following competition. 15 students asked to join the Robotics Club afterwards.',
+      finalizedAt: day(past.roboticsWorkshop + 9),
+    },
+    facultyAttendance: {
+      'fac-003': true,
+      'fac-004': true,
+      'fac-006': false,
+    },
+    lastUpdated: day(past.roboticsWorkshop + 9),
+  },
+  {
+    id: '14',
+    title: 'Web Development Bootcamp',
+    club: 'Coding Club',
+    dateTime: `${day(past.webBootcamp)}T10:00:00`,
+    type: 'Training',
+    shortDescription: 'Two days from first web page to a deployed app.',
+    fullDescription: 'Five sessions covering HTML and CSS, JavaScript, React, Node.js and deployment, with a small project at the end.',
+    status: 'archived',
+    eventGroupId: 'eg-coding',
+    imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=250&fit=crop',
+    venue: 'Computer Lab 1',
+    mediaLinks: {
+      photos: [
+        'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800',
+        'https://images.unsplash.com/photo-1504384764586-bb4cdc1707b0?w=800',
+      ],
+      videos: [],
+    },
+    archival: {
+      uploadWindowExpiresAt: `${day(past.webBootcamp + 7)}T23:59:59`,
+      isUploadWindowExpired: true,
+      cleaned: true,
+      validated: true,
+      summary: '45 students completed all five sessions of the bootcamp and 30 of them deployed their first web app.',
+      finalizedAt: day(past.webBootcamp + 9),
+    },
+    facultyAttendance: {
+      'fac-002': true,
+      'fac-004': true,
+    },
+    lastUpdated: day(past.webBootcamp + 9),
   },
 
   // DRAFT EVENTS (only visible to Event Group in dashboard)
@@ -322,7 +518,7 @@ export const initialEvents: Event[] = [
     id: '9',
     title: 'Drone Racing Championship',
     club: 'Robotics Club',
-    dateTime: '2026-01-20T10:00:00',
+    dateTime: `${day(50)}T10:00:00`,
     type: 'Competition',
     shortDescription: 'First-ever drone racing event on campus.',
     fullDescription: 'Get ready for high-speed drone action! Participants will navigate custom-built drones through obstacle courses. Multiple categories for beginners and experts.',
@@ -330,32 +526,32 @@ export const initialEvents: Event[] = [
     eventGroupId: 'eg-robotics',
     imageUrl: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=400&h=250&fit=crop',
     venue: 'Main Ground',
-    lastUpdated: '2025-11-28',
+    lastUpdated: day(-3),
   },
   {
     id: '10',
     title: 'Python Bootcamp for Beginners',
     club: 'Coding Club',
-    dateTime: '2026-01-05T09:00:00',
+    dateTime: `${day(32)}T09:00:00`,
     type: 'Workshop',
     shortDescription: 'Comprehensive Python course for absolute beginners.',
     fullDescription: 'A week-long bootcamp covering Python basics, data structures, OOP concepts, and a mini-project. Perfect for first-year students.',
     status: 'draft',
     eventGroupId: 'eg-coding',
     venue: 'Computer Lab 1',
-    lastUpdated: '2025-11-27',
+    lastUpdated: day(-4),
   },
 
   // SET 4: DEMO EVENT - Hardcoded event for archival workflow demonstration
   // Contains mixed relevant/irrelevant content for cleaning demonstration
   {
     id: 'demo-event-1',
-    title: 'AI Innovation Summit 2024 - Demo Event',
+    title: 'AI Innovation Summit - Demo Event',
     club: 'AI/ML Club',
-    dateTime: '2024-11-20T09:00:00',
+    dateTime: `${day(past.summit)}T09:00:00`,
     type: 'Seminar',
     shortDescription: 'A comprehensive AI summit featuring talks, workshops, and networking. This is a demo event for archival workflow.',
-    fullDescription: 'The AI Innovation Summit 2024 brought together industry leaders, researchers, and students to explore the latest trends in artificial intelligence. The event featured keynote speeches, hands-on workshops, panel discussions, and networking sessions. Topics covered included Large Language Models, Computer Vision, Responsible AI, and Career Opportunities in AI.',
+    fullDescription: 'The AI Innovation Summit brought together industry leaders, researchers, and students to explore the latest trends in artificial intelligence. The event featured keynote speeches, hands-on workshops, panel discussions, and networking sessions. Topics covered included Large Language Models, Computer Vision, Responsible AI, and Career Opportunities in AI.',
     status: 'ended',
     eventGroupId: 'eg-aiml',
     imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
@@ -400,7 +596,7 @@ export const initialEvents: Event[] = [
       // Set 4: Raw text notes for archival workflow demo (10-12 paragraphs, mixed relevant/irrelevant)
       rawTextNotes: [
         // Relevant paragraph 1
-        'The AI Innovation Summit 2024 commenced with an inspiring opening ceremony. The event saw participation from over 500 students, 50 faculty members, and 20 industry professionals. The Vice Chancellor delivered the welcome address, emphasizing the importance of AI in shaping the future of education and industry.',
+        'The AI Innovation Summit commenced with an inspiring opening ceremony. The event saw participation from over 500 students, 50 faculty members, and 20 industry professionals. The Vice Chancellor delivered the welcome address, emphasizing the importance of AI in shaping the future of education and industry.',
         
         // Relevant paragraph 2
         'Dr. Priya Sharma from Google Research delivered the keynote speech on "The Future of Large Language Models". She discussed the evolution from GPT-3 to GPT-4 and beyond, highlighting the potential applications in healthcare, education, and scientific research. The audience was particularly engaged during the Q&A session.',
@@ -453,7 +649,7 @@ export const initialEvents: Event[] = [
       'fac-005': true,  // Dr. Kavitha Nair
       'fac-006': true,  // Dr. Suresh Menon
     },
-    lastUpdated: '2024-11-25',
+    lastUpdated: day(past.summit + 3),
   },
 ];
 
@@ -518,7 +714,7 @@ export const filterEvents = (
  */
 export const generateRegistrationUrl = (eventId: string, eventTitle: string) => {
   const slug = eventTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-  return `https://register.eventportal.edu/${slug}-${eventId}`;
+  return `https://register.example.edu/${slug}-${eventId}`;
 };
 
 /**
@@ -534,5 +730,5 @@ export const isUploadWindowExpired = (event: Event): boolean => {
  */
 export const generateUploadLink = (eventId: string, eventTitle: string) => {
   const slug = eventTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-  return `https://upload.eventportal.edu/${slug}-${eventId}`;
+  return `https://upload.example.edu/${slug}-${eventId}`;
 };

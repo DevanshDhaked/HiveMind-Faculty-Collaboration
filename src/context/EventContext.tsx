@@ -59,7 +59,7 @@ export const EventProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         ? { 
             ...e, 
             status: 'upcoming' as EventStatus,
-            registrationUrl: `https://events.college.edu/register/${eventId}`,
+            registrationUrl: `https://events.example.edu/register/${eventId}`,
             lastUpdated: new Date().toISOString().split('T')[0]
           }
         : e

@@ -1,5 +1,5 @@
 /**
- * Authentication Context for the College Event Management Portal.
+ * Authentication Context for HiveMind.
  * Manages user role state and provides authentication utilities.
  * 
  * Roles:

@@ -32,9 +32,9 @@ const Navbar: React.FC = () => {
           {/* Logo / Portal Name */}
           <Link to="/" className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">E</span>
+              <span className="text-white font-bold text-lg">H</span>
             </div>
-            <span className="text-xl font-semibold text-gray-900">EventHub</span>
+            <span className="text-xl font-semibold text-gray-900">HiveMind</span>
           </Link>
 
           {/* Center Navigation Links */}

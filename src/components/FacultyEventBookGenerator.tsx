@@ -99,7 +99,7 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
     setIsDownloading(true);
     setDownloadStatus('Starting PDF generation...');
     
-    const filename = `IIIT-Event-Compendium-${startDate}-to-${endDate}.pdf`;
+    const filename = `HiveMind-Event-Compendium-${startDate}-to-${endDate}.pdf`;
     await downloadBookAsPdf(bookHtml, filename, setDownloadStatus);
     
     setIsDownloading(false);
@@ -110,7 +110,7 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
     setIsDownloading(true);
     setDownloadStatus('Starting image generation...');
     
-    const filename = `IIIT-Event-Compendium-${startDate}-to-${endDate}.png`;
+    const filename = `HiveMind-Event-Compendium-${startDate}-to-${endDate}.png`;
     await downloadBookAsPng(bookHtml, filename, setDownloadStatus);
     
     setIsDownloading(false);
@@ -118,12 +118,12 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
   };
   
   const handleDownloadHtml = () => {
-    const filename = `IIIT-Event-Compendium-${startDate}-to-${endDate}.html`;
+    const filename = `HiveMind-Event-Compendium-${startDate}-to-${endDate}.html`;
     downloadAsHtml(bookHtml, filename);
   };
   
   const handleDownloadText = () => {
-    const filename = `IIIT-Event-Compendium-${startDate}-to-${endDate}.txt`;
+    const filename = `HiveMind-Event-Compendium-${startDate}-to-${endDate}.txt`;
     downloadAsText(filteredDrafts, startDate, endDate, filename);
   };
   

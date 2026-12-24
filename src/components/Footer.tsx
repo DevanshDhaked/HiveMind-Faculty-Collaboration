@@ -16,9 +16,9 @@ const Footer: React.FC = () => {
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-3 mb-4">
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-lg">E</span>
+                <span className="text-white font-bold text-lg">H</span>
               </div>
-              <span className="text-xl font-semibold text-white">EventHub</span>
+              <span className="text-xl font-semibold text-white">HiveMind</span>
             </div>
             <p className="text-gray-400 max-w-md">
               Your one-stop portal for all college events. Discover workshops, seminars, 
@@ -52,7 +52,7 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="text-white font-semibold mb-4">Contact</h3>
             <ul className="space-y-2 text-gray-400">
-              <li>events@college.edu</li>
+              <li>events@example.edu</li>
               <li>+91 1234567890</li>
               <li>Student Affairs Office</li>
             </ul>
@@ -62,7 +62,7 @@ const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
-            © {new Date().getFullYear()} EventHub. All rights reserved.
+            © {new Date().getFullYear()} HiveMind. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a href="#" className="text-gray-400 hover:text-blue-400 transition-colors">

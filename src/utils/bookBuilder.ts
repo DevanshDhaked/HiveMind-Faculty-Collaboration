@@ -76,7 +76,7 @@ export function buildBookHtml(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IIIT Event Compendium (${dateRange})</title>
+  <title>HiveMind Event Compendium (${dateRange})</title>
   <style>
     * {
       box-sizing: border-box;
@@ -388,7 +388,7 @@ export function buildBookHtml(
       <h1>Event Compendium</h1>
       <p class="subtitle">A Collection of Campus Highlights</p>
       <p class="date-range">${dateRange}</p>
-      <p class="college-name">IIIT College Newsletter Archive</p>
+      <p class="college-name">HiveMind Newsletter Archive</p>
     </div>
     
     <!-- Table of Contents -->
@@ -450,7 +450,7 @@ export function buildBookHtml(
   html += `
     <!-- Footer -->
     <div class="book-footer">
-      <p class="college">IIIT College</p>
+      <p class="college">HiveMind</p>
       <p>Event Compendium • ${dateRange}</p>
       <p>Generated on ${formatDate(new Date().toISOString())}</p>
     </div>
@@ -564,7 +564,7 @@ export function downloadAsText(
 ): void {
   const dateRange = formatDateRange(startDate, endDate);
   
-  let text = `IIIT EVENT COMPENDIUM\n`;
+  let text = `HIVEMIND EVENT COMPENDIUM\n`;
   text += `${'='.repeat(50)}\n`;
   text += `Date Range: ${dateRange}\n`;
   text += `Total Events: ${drafts.length}\n`;
@@ -595,7 +595,7 @@ export function downloadAsText(
   
   text += `\n${'='.repeat(50)}\n`;
   text += `End of Event Compendium\n`;
-  text += `IIIT College • ${dateRange}\n`;
+  text += `HiveMind • ${dateRange}\n`;
   
   const blob = new Blob([text], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);

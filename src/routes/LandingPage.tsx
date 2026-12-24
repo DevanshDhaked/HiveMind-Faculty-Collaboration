@@ -198,7 +198,7 @@ const LandingPage: React.FC = () => {
                   subtitle="Check out what happened"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {endedEvents.slice(0, 4).map((event) => (
+                  {endedEvents.slice(0, 8).map((event) => (
                     <EventCard key={event.id} event={event} />
                   ))}
                 </div>
