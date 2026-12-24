@@ -463,9 +463,9 @@ export function buildBookHtml(
 
 /**
  * Render the book in a hidden iframe, so its styles cannot leak into the app,
- * and capture it as a canvas.
+ * and capture it as a canvas. `breaks` are the rows where a new page should start.
  */
-async function captureBook(html: string): Promise<HTMLCanvasElement> {
+async function captureBook(html: string): Promise<{ canvas: HTMLCanvasElement; breaks: number[] }> {
   const { default: html2canvas } = await import('html2canvas');
 
   const frame = document.createElement('iframe');
@@ -479,11 +479,13 @@ async function captureBook(html: string): Promise<HTMLCanvasElement> {
       frame.onload = resolve;
       document.body.appendChild(frame);
     });
-    return await html2canvas(frame.contentDocument!.body, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-    });
+    const book = frame.contentDocument!;
+    const scale = 2;
+    const breaks = [...book.querySelectorAll('.toc-page, .event-section')].map((section) =>
+      Math.round(section.getBoundingClientRect().top * scale)
+    );
+    const canvas = await html2canvas(book.body, { scale, useCORS: true, logging: false });
+    return { canvas, breaks };
   } finally {
     frame.remove();
   }
@@ -499,11 +501,11 @@ export async function downloadBookAsPdf(
 ): Promise<void> {
   try {
     onStatus?.('Rendering book...');
-    const [canvas, { jsPDF }] = await Promise.all([captureBook(html), import('jspdf')]);
+    const [{ canvas, breaks }, { jsPDF }] = await Promise.all([captureBook(html), import('jspdf')]);
     
     onStatus?.('Creating PDF document...');
     const pdf = new jsPDF('p', 'mm', 'a4');
-    addCanvasPages(pdf, canvas);
+    addCanvasPages(pdf, canvas, { breaks });
     pdf.save(filename);
     onStatus?.('Complete!');
   } catch (error) {
@@ -523,7 +525,7 @@ export async function downloadBookAsPng(
 ): Promise<void> {
   try {
     onStatus?.('Rendering book...');
-    const canvas = await captureBook(html);
+    const { canvas } = await captureBook(html);
     
     onStatus?.('Saving image...');
     const link = document.createElement('a');

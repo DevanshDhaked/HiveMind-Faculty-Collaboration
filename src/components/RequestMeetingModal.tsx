@@ -99,8 +99,8 @@ ${senderFaculty.department}`);
               <div className="p-6 space-y-4">
                 {/* From */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 text-sm font-medium text-gray-500">From:</span>
-                  <div className="flex items-center gap-2 flex-1">
+                  <span className="flex-shrink-0 w-16 text-sm font-medium text-gray-500">From:</span>
+                  <div className="flex flex-wrap items-center gap-x-2 flex-1 min-w-0">
                     {senderFaculty.photoUrl && (
                       <img 
                         src={senderFaculty.photoUrl} 
@@ -109,14 +109,14 @@ ${senderFaculty.department}`);
                       />
                     )}
                     <span className="text-sm text-gray-700">{senderFaculty.name}</span>
-                    <span className="text-sm text-gray-400">&lt;{senderFaculty.email}&gt;</span>
+                    <span className="text-sm text-gray-500 break-all">&lt;{senderFaculty.email}&gt;</span>
                   </div>
                 </div>
 
                 {/* To */}
                 <div className="flex items-center gap-3">
-                  <span className="w-16 text-sm font-medium text-gray-500">To:</span>
-                  <div className="flex items-center gap-2 flex-1 bg-gray-50 px-3 py-2 rounded-lg">
+                  <span className="flex-shrink-0 w-16 text-sm font-medium text-gray-500">To:</span>
+                  <div className="flex flex-wrap items-center gap-x-2 flex-1 min-w-0 bg-gray-50 px-3 py-2 rounded-lg">
                     {recipientFaculty.photoUrl && (
                       <img 
                         src={recipientFaculty.photoUrl} 
@@ -125,7 +125,7 @@ ${senderFaculty.department}`);
                       />
                     )}
                     <span className="text-sm text-gray-700">{recipientFaculty.name}</span>
-                    <span className="text-sm text-gray-400">&lt;{recipientFaculty.email}&gt;</span>
+                    <span className="text-sm text-gray-500 break-all">&lt;{recipientFaculty.email}&gt;</span>
                   </div>
                 </div>
 

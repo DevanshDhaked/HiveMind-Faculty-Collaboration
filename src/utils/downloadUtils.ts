@@ -79,18 +79,23 @@ async function captureToCanvas(
 }
 
 /**
- * Lay a tall canvas out over as many PDF pages as it needs. Each page ends on
- * a plain row of pixels where one is near, so lines of text are not cut in half.
+ * Lay a tall canvas out over as many PDF pages as it needs. A page ends at the
+ * next of `breaks` (pixel rows), or failing that in a gap between lines of text.
  */
-export function addCanvasPages(pdf: jsPDF, canvas: HTMLCanvasElement, margin = 0, firstPageTop = margin): void {
+export function addCanvasPages(
+  pdf: jsPDF,
+  canvas: HTMLCanvasElement,
+  { margin = 0, firstPageTop = margin, breaks = [] }: { margin?: number; firstPageTop?: number; breaks?: number[] } = {}
+): void {
   const width = pdf.internal.pageSize.getWidth() - margin * 2;
   const pageHeight = pdf.internal.pageSize.getHeight();
   const pxPerMm = canvas.width / width;
   const source = canvas.getContext('2d')!;
 
-  const isPlainRow = (y: number) => {
-    const row = new Uint32Array(source.getImageData(0, y, canvas.width, 1).data.buffer);
-    return row.every((pixel) => pixel === row[0]);
+  // A gap looks the same for several rows running (side borders may cross it)
+  const isGap = (y: number) => {
+    const rows = new Uint32Array(source.getImageData(0, y - 8, canvas.width, 8).data.buffer);
+    return rows.every((pixel, i) => pixel === rows[i % canvas.width]);
   };
 
   let y = 0;
@@ -98,10 +103,13 @@ export function addCanvasPages(pdf: jsPDF, canvas: HTMLCanvasElement, margin = 0
   while (y < canvas.height) {
     const full = Math.floor((pageHeight - top - margin) * pxPerMm);
     let height = Math.min(full, canvas.height - y);
-    if (y + height < canvas.height) {
+    const nextBreak = breaks.find((row) => row > y);
+    if (nextBreak && nextBreak <= y + full) {
+      height = nextBreak - y;
+    } else if (y + height < canvas.height) {
       const lowest = Math.floor(full * 0.8);
       let cut = height;
-      while (cut > lowest && !isPlainRow(y + cut)) cut--;
+      while (cut > lowest && !isGap(y + cut)) cut--;
       if (cut > lowest) height = cut;
     }
 
@@ -185,7 +193,7 @@ export async function downloadAsPdf(
         pdf.text(lines, 10, 15);
         top = 18 + lines.length * 7;
       }
-      addCanvasPages(pdf, canvas, 10, top);
+      addCanvasPages(pdf, canvas, { margin: 10, firstPageTop: top });
       
       pdf.save(`${filename}.pdf`);
       
