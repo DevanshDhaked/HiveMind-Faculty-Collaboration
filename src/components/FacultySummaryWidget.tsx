@@ -251,7 +251,7 @@ const FacultySummaryWidget: React.FC<FacultySummaryWidgetProps> = ({
       }
 
       // Skip separator lines
-      if (line.match(/^[\|\-\s]+$/)) {
+      if (line.match(/^[|\-\s]+$/)) {
         return null;
       }
 

@@ -12,6 +12,18 @@
  */
 
 import type { PublishedDraft } from '../data/publishedDrafts';
+import { addCanvasPages } from './downloadUtils';
+
+/**
+ * Make typed-in text safe to place inside HTML
+ */
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 /**
  * Format a date for display
@@ -22,6 +34,7 @@ function formatDate(dateString: string): string {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: dateString.includes('T') ? undefined : 'UTC', // plain dates have no time zone
   });
 }
 
@@ -29,11 +42,9 @@ function formatDate(dateString: string): string {
  * Format a date range for the book title
  */
 function formatDateRange(startDate: string, endDate: string): string {
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const startStr = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  const endStr = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  return `${startStr} → ${endStr}`;
+  const format = (date: string) =>
+    new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return `${format(startDate)} → ${format(endDate)}`;
 }
 
 /**
@@ -46,7 +57,6 @@ export function buildBookHtml(
   options?: {
     includeImages?: boolean;
     compactMode?: boolean;
-    includeFacultyAttendance?: boolean;
   }
 ): string {
   const { includeImages = true, compactMode = false } = options || {};
@@ -279,6 +289,7 @@ export function buildBookHtml(
     }
     
     .event-summary {
+      white-space: pre-line;
       font-size: ${compactMode ? '16px' : '18px'};
       line-height: 1.8;
       color: #444;
@@ -393,8 +404,8 @@ export function buildBookHtml(
         <li class="toc-item">
           <span class="toc-number">${String(index + 1).padStart(2, '0')}</span>
           <div class="toc-content">
-            <div class="toc-title">${entry.title}</div>
-            <div class="toc-meta">${entry.club} • ${entry.date}</div>
+            <div class="toc-title">${escapeHtml(entry.title)}</div>
+            <div class="toc-meta">${escapeHtml(entry.club)} • ${entry.date}</div>
           </div>
           <span class="toc-page-num">${entry.page}</span>
         </li>
@@ -409,24 +420,23 @@ export function buildBookHtml(
   // Add event sections
   drafts.forEach((draft, index) => {
     html += `
-    <!-- Event ${index + 1}: ${draft.title} -->
     <div class="event-section">
       <div class="event-header">
         <div class="event-number">Event ${String(index + 1).padStart(2, '0')}</div>
-        <h2 class="event-title">${draft.title}</h2>
+        <h2 class="event-title">${escapeHtml(draft.title)}</h2>
         <div class="event-meta">
           <span>📅 ${formatDate(draft.date)}</span>
-          <span>🏛️ ${draft.club}</span>
-          ${draft.venue ? `<span>📍 ${draft.venue}</span>` : ''}
+          <span>🏛️ ${escapeHtml(draft.club)}</span>
+          ${draft.venue ? `<span>📍 ${escapeHtml(draft.venue)}</span>` : ''}
         </div>
       </div>
       
-      <p class="event-summary">${draft.summary}</p>
+      <p class="event-summary">${escapeHtml(draft.summary)}</p>
       
       ${includeImages && draft.photos.length > 0 ? `
       <div class="event-gallery">
         ${draft.photos.slice(0, compactMode ? 3 : 6).map((photo) => `
-        <img src="${photo}" alt="Event photo" loading="lazy">
+        <img src="${escapeHtml(photo)}" alt="Event photo" loading="lazy">
         `).join('')}
       </div>
       ` : ''}
@@ -452,6 +462,34 @@ export function buildBookHtml(
 }
 
 /**
+ * Render the book in a hidden iframe, so its styles cannot leak into the app,
+ * and capture it as a canvas.
+ */
+async function captureBook(html: string): Promise<HTMLCanvasElement> {
+  const { default: html2canvas } = await import('html2canvas');
+
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1273px;border:0';
+  // Lazy images never load off screen, which would leave us waiting forever
+  frame.srcdoc = html.replaceAll('loading="lazy"', '');
+
+  try {
+    // The frame's load event fires once every image has loaded or failed
+    await new Promise((resolve) => {
+      frame.onload = resolve;
+      document.body.appendChild(frame);
+    });
+    return await html2canvas(frame.contentDocument!.body, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+    });
+  } finally {
+    frame.remove();
+  }
+}
+
+/**
  * Download the book as PDF using jspdf + html2canvas
  */
 export async function downloadBookAsPdf(
@@ -460,86 +498,17 @@ export async function downloadBookAsPdf(
   onStatus?: (status: string) => void
 ): Promise<void> {
   try {
-    onStatus?.('Loading PDF library...');
-    
-    // Dynamically import libraries
-    const [html2canvasModule, jspdfModule] = await Promise.all([
-      import('html2canvas'),
-      import('jspdf'),
-    ]);
-    
-    const html2canvas = html2canvasModule.default;
-    const { jsPDF } = jspdfModule;
-    
     onStatus?.('Rendering book...');
-    
-    // Create a temporary container
-    const container = document.createElement('div');
-    container.innerHTML = html;
-    container.style.position = 'absolute';
-    container.style.left = '-9999px';
-    container.style.width = '900px';
-    document.body.appendChild(container);
-    
-    // Wait for images to load
-    const images = container.querySelectorAll('img');
-    await Promise.all(
-      Array.from(images).map(
-        (img) =>
-          new Promise((resolve) => {
-            if (img.complete) {
-              resolve(null);
-            } else {
-              img.onload = () => resolve(null);
-              img.onerror = () => resolve(null);
-            }
-          })
-      )
-    );
-    
-    onStatus?.('Generating PDF pages...');
-    
-    // Capture the content
-    const canvas = await html2canvas(container, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      allowTaint: true,
-    });
-    
-    document.body.removeChild(container);
-    
-    // Calculate PDF dimensions
-    const imgWidth = 210; // A4 width in mm
-    const pageHeight = 297; // A4 height in mm
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    const [canvas, { jsPDF }] = await Promise.all([captureBook(html), import('jspdf')]);
     
     onStatus?.('Creating PDF document...');
-    
     const pdf = new jsPDF('p', 'mm', 'a4');
-    let heightLeft = imgHeight;
-    let position = 0;
-    
-    // Add first page
-    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-    
-    // Add additional pages if needed
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-    }
-    
-    onStatus?.('Saving PDF...');
+    addCanvasPages(pdf, canvas);
     pdf.save(filename);
     onStatus?.('Complete!');
   } catch (error) {
     console.error('PDF generation failed:', error);
     onStatus?.('PDF generation failed. Downloading as HTML instead...');
-    
-    // Fallback to HTML download
     downloadAsHtml(html, filename.replace('.pdf', '.html'));
   }
 }
@@ -553,63 +522,18 @@ export async function downloadBookAsPng(
   onStatus?: (status: string) => void
 ): Promise<void> {
   try {
-    onStatus?.('Loading image library...');
-    
-    const html2canvasModule = await import('html2canvas');
-    const html2canvas = html2canvasModule.default;
-    
     onStatus?.('Rendering book...');
-    
-    // Create a temporary container
-    const container = document.createElement('div');
-    container.innerHTML = html;
-    container.style.position = 'absolute';
-    container.style.left = '-9999px';
-    container.style.width = '900px';
-    document.body.appendChild(container);
-    
-    // Wait for images to load
-    const images = container.querySelectorAll('img');
-    await Promise.all(
-      Array.from(images).map(
-        (img) =>
-          new Promise((resolve) => {
-            if (img.complete) {
-              resolve(null);
-            } else {
-              img.onload = () => resolve(null);
-              img.onerror = () => resolve(null);
-            }
-          })
-      )
-    );
-    
-    onStatus?.('Generating image...');
-    
-    // Capture the content
-    const canvas = await html2canvas(container, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      allowTaint: true,
-    });
-    
-    document.body.removeChild(container);
+    const canvas = await captureBook(html);
     
     onStatus?.('Saving image...');
-    
-    // Download as PNG
     const link = document.createElement('a');
     link.download = filename;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    
     onStatus?.('Complete!');
   } catch (error) {
     console.error('PNG generation failed:', error);
     onStatus?.('PNG generation failed. Downloading as HTML instead...');
-    
-    // Fallback to HTML download
     downloadAsHtml(html, filename.replace('.png', '.html'));
   }
 }

@@ -21,12 +21,19 @@ interface FacultyEventBookGeneratorProps {
   onClose: () => void;
 }
 
+// Today, shifted by some months, as YYYY-MM-DD in the user's own time zone
+const localDate = (monthOffset = 0) => {
+  const date = new Date();
+  date.setMonth(date.getMonth() + monthOffset);
+  return date.toLocaleDateString('en-CA');
+};
+
 type ViewState = 'filter' | 'preview' | 'book';
 
 export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEventBookGeneratorProps) {
   // Date range state
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(() => localDate(-6)); // default: last 6 months
+  const [endDate, setEndDate] = useState(() => localDate());
   const [filteredDrafts, setFilteredDrafts] = useState<PublishedDraft[]>([]);
   const [hasFiltered, setHasFiltered] = useState(false);
   
@@ -45,16 +52,6 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
   // Refs for accessibility
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  
-  // Set default date range (last 6 months)
-  useEffect(() => {
-    const today = new Date();
-    const sixMonthsAgo = new Date(today);
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-    
-    setEndDate(today.toISOString().split('T')[0]);
-    setStartDate(sixMonthsAgo.toISOString().split('T')[0]);
-  }, []);
   
   // Focus trap and ESC key handling
   useEffect(() => {
@@ -146,6 +143,7 @@ export default function FacultyEventBookGenerator({ isOpen, onClose }: FacultyEv
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC', // plain YYYY-MM-DD dates
     });
   };
   

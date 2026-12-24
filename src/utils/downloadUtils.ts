@@ -3,52 +3,10 @@
  * 
  * Helper functions for generating PDF and PNG downloads from DOM elements.
  * Uses html2canvas for canvas capture and jspdf for PDF generation.
- * Includes fallback to text download if libraries are unavailable.
- * 
- * Dependencies (optional - fallback provided):
- * - html2canvas: npm install html2canvas
- * - jspdf: npm install jspdf
+ * Falls back to a text download if capture fails.
  */
 
-// Type definitions for dynamic imports
-type Html2CanvasType = (element: HTMLElement, options?: Record<string, unknown>) => Promise<HTMLCanvasElement>;
-
-interface JsPDFType {
-  new (options?: Record<string, unknown>): {
-    internal: { pageSize: { getWidth: () => number; getHeight: () => number } };
-    setFontSize: (size: number) => void;
-    text: (text: string, x: number, y: number) => void;
-    addPage: () => void;
-    addImage: (data: string, format: string, x: number, y: number, w: number, h: number) => void;
-    save: (filename: string) => void;
-  };
-}
-
-/**
- * Dynamically import html2canvas (tree-shaking friendly)
- */
-async function getHtml2Canvas(): Promise<Html2CanvasType | null> {
-  try {
-    const module = await import('html2canvas');
-    return module.default as Html2CanvasType;
-  } catch (error) {
-    console.warn('html2canvas not available:', error);
-    return null;
-  }
-}
-
-/**
- * Dynamically import jsPDF (tree-shaking friendly)
- */
-async function getJsPDF(): Promise<JsPDFType | null> {
-  try {
-    const module = await import('jspdf');
-    return module.jsPDF as JsPDFType;
-  } catch (error) {
-    console.warn('jspdf not available:', error);
-    return null;
-  }
-}
+import type { jsPDF } from 'jspdf';
 
 /**
  * Download result interface
@@ -65,35 +23,97 @@ export interface DownloadResult {
 export type StatusCallback = (message: string) => void;
 
 /**
- * Capture a DOM element as a canvas using html2canvas
+ * html2canvas cannot read the oklch() colors Tailwind v4 emits, so rewrite
+ * them as rgba on the cloned nodes before it parses them.
+ */
+function useRgbColors(root: HTMLElement): void {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  const toRgba = (color: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return `rgba(${r}, ${g}, ${b}, ${a / 255})`;
+  };
+  const view = root.ownerDocument.defaultView!;
+
+  [root, ...root.querySelectorAll<HTMLElement>('*')].forEach((el) => {
+    const computed = view.getComputedStyle(el);
+    Array.from(computed).forEach((prop) => {
+      const value = computed.getPropertyValue(prop);
+      if (!prop.startsWith('--') && value.includes('okl')) {
+        el.style.setProperty(prop, value.replace(/okl(?:ch|ab)\([^)]*\)/g, toRgba));
+      }
+    });
+  });
+}
+
+/**
+ * Capture a DOM element as a canvas, including any part scrolled out of view
  */
 async function captureToCanvas(
   element: HTMLElement,
   onStatus?: StatusCallback
 ): Promise<HTMLCanvasElement | null> {
-  const html2canvas = await getHtml2Canvas();
-  
-  if (!html2canvas) {
-    onStatus?.('html2canvas library not available');
-    return null;
-  }
-
   onStatus?.('Capturing content...');
-  
+
   try {
-    const canvas = await html2canvas(element, {
+    const { default: html2canvas } = await import('html2canvas');
+    return await html2canvas(element, {
       scale: 2, // Higher resolution
       useCORS: true, // Allow cross-origin images
       logging: false,
       backgroundColor: '#ffffff',
-      // Improve text rendering
-      letterRendering: true,
+      onclone: (_doc, clone) => {
+        clone.style.maxHeight = 'none';
+        clone.style.overflow = 'visible';
+        clone.style.boxShadow = 'none';
+        useRgbColors(clone);
+      },
     });
-    return canvas;
   } catch (error) {
     console.error('Canvas capture failed:', error);
     onStatus?.('Failed to capture content');
     return null;
+  }
+}
+
+/**
+ * Lay a tall canvas out over as many PDF pages as it needs. Each page ends on
+ * a plain row of pixels where one is near, so lines of text are not cut in half.
+ */
+export function addCanvasPages(pdf: jsPDF, canvas: HTMLCanvasElement, margin = 0, firstPageTop = margin): void {
+  const width = pdf.internal.pageSize.getWidth() - margin * 2;
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const pxPerMm = canvas.width / width;
+  const source = canvas.getContext('2d')!;
+
+  const isPlainRow = (y: number) => {
+    const row = new Uint32Array(source.getImageData(0, y, canvas.width, 1).data.buffer);
+    return row.every((pixel) => pixel === row[0]);
+  };
+
+  let y = 0;
+  let top = firstPageTop;
+  while (y < canvas.height) {
+    const full = Math.floor((pageHeight - top - margin) * pxPerMm);
+    let height = Math.min(full, canvas.height - y);
+    if (y + height < canvas.height) {
+      const lowest = Math.floor(full * 0.8);
+      let cut = height;
+      while (cut > lowest && !isPlainRow(y + cut)) cut--;
+      if (cut > lowest) height = cut;
+    }
+
+    const slice = document.createElement('canvas');
+    slice.width = canvas.width;
+    slice.height = height;
+    slice.getContext('2d')!.drawImage(canvas, 0, -y);
+
+    if (y > 0) pdf.addPage();
+    pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', margin, top, width, height / pxPerMm);
+    y += height;
+    top = margin;
   }
 }
 
@@ -151,57 +171,21 @@ export async function downloadAsPdf(
 ): Promise<DownloadResult> {
   onStatus?.('Generating PDF...');
   
-  const [canvas, JsPDF] = await Promise.all([
-    captureToCanvas(element, onStatus),
-    getJsPDF(),
-  ]);
+  const canvas = await captureToCanvas(element, onStatus);
   
-  if (canvas && JsPDF) {
+  if (canvas) {
     try {
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new JsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
+      const { jsPDF } = await import('jspdf');
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       
-      // Calculate dimensions to fit A4
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = pageWidth - 20; // 10mm margin on each side
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      // Add title if provided
+      let top = 10;
       if (title) {
         pdf.setFontSize(16);
-        pdf.text(title, 10, 15);
+        const lines: string[] = pdf.splitTextToSize(title, pdf.internal.pageSize.getWidth() - 20);
+        pdf.text(lines, 10, 15);
+        top = 18 + lines.length * 7;
       }
-      
-      const startY = title ? 25 : 10;
-      
-      // If image is taller than page, we need multiple pages
-      let remainingHeight = imgHeight;
-      let pageNum = 0;
-      
-      while (remainingHeight > 0) {
-        if (pageNum > 0) {
-          pdf.addPage();
-        }
-        
-        const availableHeight = pageNum === 0 ? pageHeight - startY - 10 : pageHeight - 20;
-        
-        // For first page, use the full image
-        // For subsequent pages, this is a simplified approach
-        if (pageNum === 0) {
-          pdf.addImage(imgData, 'PNG', 10, startY, imgWidth, imgHeight);
-        }
-        
-        remainingHeight -= availableHeight;
-        pageNum++;
-        
-        // Safety: limit to 10 pages
-        if (pageNum >= 10) break;
-      }
+      addCanvasPages(pdf, canvas, 10, top);
       
       pdf.save(`${filename}.pdf`);
       
@@ -245,7 +229,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
-  } catch (error) {
+  } catch {
     // Fallback for older browsers
     try {
       const textarea = document.createElement('textarea');
@@ -254,9 +238,9 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand('copy');
+      const copied = document.execCommand('copy');
       document.body.removeChild(textarea);
-      return true;
+      return copied;
     } catch (fallbackError) {
       console.error('Copy to clipboard failed:', fallbackError);
       return false;

@@ -3,6 +3,8 @@ import type { Event } from '../data/events';
 import type { Faculty } from '../data/faculty';
 import { predefinedTemplates, type NewsletterTemplate } from '../data/templates';
 import { addPublishedDraft, type PublishedDraft } from '../data/publishedDrafts';
+import { escapeHtml } from '../utils/bookBuilder';
+import { copyToClipboard } from '../utils/downloadUtils';
 import TemplateSelector from './TemplateSelector';
 import NewsletterPreview from './NewsletterPreview';
 
@@ -154,7 +156,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${customizations.title}</title>
+  <title>${escapeHtml(customizations.title)}</title>
   <style>
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: ${colorScheme.background}; color: ${colorScheme.text}; }
     .container { max-width: 800px; margin: 0 auto; background: white; }
@@ -165,7 +167,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
     .section { margin-bottom: 32px; }
     .section-title { color: ${colorScheme.primary}; font-size: 20px; font-weight: 600; margin-bottom: 16px; border-bottom: 2px solid ${colorScheme.accent}; padding-bottom: 8px; }
     .event-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; color: #666; }
-    .summary { font-size: 16px; line-height: 1.7; color: #444; }
+    .summary { white-space: pre-line; font-size: 16px; line-height: 1.7; color: #444; }
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
     .gallery img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
     .faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
@@ -188,7 +190,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
         case 'header':
           html += `
     <div class="header">
-      <h1>${customizations.title}</h1>
+      <h1>${escapeHtml(customizations.title)}</h1>
       <p style="margin: 8px 0 0; opacity: 0.9;">College Newsletter</p>
     </div>
 `;
@@ -197,7 +199,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
         case 'hero-image':
           if (photos.length > 0) {
             html += `
-    <img src="${photos[0]}" alt="Event Hero" class="hero-image">
+    <img src="${escapeHtml(photos[0])}" alt="Event Hero" class="hero-image">
 `;
           }
           break;
@@ -207,12 +209,12 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
     <div class="content">
       <div class="event-meta">
         <span>📅 ${new Date(event.dateTime).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
-        <span>📍 ${event.venue || 'TBD'}</span>
-        <span>🏛️ ${event.club}</span>
+        <span>📍 ${escapeHtml(event.venue || 'TBD')}</span>
+        <span>🏛️ ${escapeHtml(event.club)}</span>
       </div>
       <div class="section">
         <h2 class="section-title">Event Summary</h2>
-        <p class="summary">${customizations.summary}</p>
+        <p class="summary">${escapeHtml(customizations.summary)}</p>
       </div>
 `;
           break;
@@ -223,7 +225,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
       <div class="section">
         <h2 class="section-title">Photo Gallery</h2>
         <div class="gallery">
-          ${photos.slice(1, 7).map((p) => `<img src="${p}" alt="Event Photo">`).join('\n          ')}
+          ${photos.slice(1, 7).map((p) => `<img src="${escapeHtml(p)}" alt="Event Photo">`).join('\n          ')}
         </div>
       </div>
 `;
@@ -241,8 +243,8 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
               (f) => `
           <div class="faculty-card">
             <div class="faculty-avatar">${f.name.charAt(0)}</div>
-            <div style="font-weight: 600;">${f.name}</div>
-            <div style="font-size: 14px; color: #666;">${f.designation}</div>
+            <div style="font-weight: 600;">${escapeHtml(f.name)}</div>
+            <div style="font-size: 14px; color: #666;">${escapeHtml(f.designation)}</div>
           </div>`
             )
             .join('')}
@@ -258,7 +260,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
       <div class="section">
         <h2 class="section-title">Key Highlights</h2>
         <ul class="highlights-list">
-          ${customizations.highlights.map((h) => `<li>${h}</li>`).join('\n          ')}
+          ${customizations.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('\n          ')}
         </ul>
       </div>
 `;
@@ -270,7 +272,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
             html += `
       <div class="section">
         <h2 class="section-title">Testimonials</h2>
-        ${customizations.customQuotes.map((q) => `<div class="quote-box">"${q}"</div>`).join('\n        ')}
+        ${customizations.customQuotes.map((q) => `<div class="quote-box">"${escapeHtml(q)}"</div>`).join('\n        ')}
       </div>
 `;
           }
@@ -280,7 +282,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
           html += `
     </div>
     <div class="footer">
-      <p style="margin: 0 0 8px;">This newsletter was automatically generated for <strong>${event.eventGroupId}</strong></p>
+      <p style="margin: 0 0 8px;">This newsletter was automatically generated for <strong>${escapeHtml(event.club)}</strong></p>
       <p style="margin: 0; font-size: 14px; opacity: 0.8;">© ${new Date().getFullYear()} College Events Portal</p>
     </div>
 `;
@@ -308,7 +310,7 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
       bodyHtml,
       recipients: {
         to: ['college-announcements@university.edu'],
-        cc: attendingFaculty.map((f) => `${f.name.toLowerCase().replace(/\s+/g, '.')}@university.edu`),
+        cc: attendingFaculty.map((f) => f.email),
         bcc: ['communications@university.edu'],
       },
       attachments: customizations.selectedPhotos.map((url, i) => ({
@@ -319,22 +321,23 @@ export default function NewsletterDraftModal({ isOpen, onClose, event, faculty }
     };
 
     setGeneratedDraft(draft);
+    setIsPublished(false);
     setViewMode('export');
   };
 
   // Copy HTML to clipboard
   const handleCopyHtml = async () => {
     if (generatedDraft) {
-      await navigator.clipboard.writeText(generatedDraft.bodyHtml);
-      alert('Newsletter HTML copied to clipboard!');
+      const copied = await copyToClipboard(generatedDraft.bodyHtml);
+      alert(copied ? 'Newsletter HTML copied to clipboard!' : 'Could not copy to clipboard.');
     }
   };
 
   // Copy draft JSON to clipboard
   const handleCopyDraft = async () => {
     if (generatedDraft) {
-      await navigator.clipboard.writeText(JSON.stringify(generatedDraft, null, 2));
-      alert('Draft JSON copied to clipboard!');
+      const copied = await copyToClipboard(JSON.stringify(generatedDraft, null, 2));
+      alert(copied ? 'Draft JSON copied to clipboard!' : 'Could not copy to clipboard.');
     }
   };
 
