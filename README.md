@@ -695,3 +695,5 @@ The app comes with sample events to demonstrate all features:
 
 ---
 
+
+Team project by TinkerLabs, IIIT Hyderabad. Originally built with [Drool3008](https://github.com/Drool3008) at github.com/Drool3008/Design-Thinking-.
